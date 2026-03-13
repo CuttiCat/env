@@ -1,0 +1,235 @@
+import { test } from "node:test"
+import assert from "node:assert"
+import { toEnvTemplate, generateEnvContent } from "@/generation.js"
+
+test("toEnvTemplate converts simple value", () => {
+  const result = toEnvTemplate("value")
+  assert.strictEqual(result[""], "value")
+})
+
+test("toEnvTemplate converts flat object", () => {
+  const result = toEnvTemplate({
+    host: "localhost",
+    port: 5432,
+  })
+
+  assert.strictEqual(result.HOST, "localhost")
+  assert.strictEqual(result.PORT, 5432)
+})
+
+test("toEnvTemplate converts nested object", () => {
+  const result = toEnvTemplate({
+    db: {
+      host: "localhost",
+      port: 5432,
+    },
+  })
+
+  assert.strictEqual(result.DB_HOST, "localhost")
+  assert.strictEqual(result.DB_PORT, 5432)
+})
+
+test("toEnvTemplate converts deeply nested object", () => {
+  const result = toEnvTemplate({
+    services: {
+      auth: {
+        url: "https://auth.example.com",
+        timeout: 5000,
+      },
+      payment: {
+        url: "https://payment.example.com",
+      },
+    },
+  })
+
+  assert.strictEqual(result.SERVICES_AUTH_URL, "https://auth.example.com")
+  assert.strictEqual(result.SERVICES_AUTH_TIMEOUT, 5000)
+  assert.strictEqual(result.SERVICES_PAYMENT_URL, "https://payment.example.com")
+})
+
+test("toEnvTemplate handles null values", () => {
+  const result = toEnvTemplate({
+    value: null,
+  })
+
+  assert.strictEqual(result.VALUE, null)
+})
+
+test("toEnvTemplate handles undefined values", () => {
+  const result = toEnvTemplate({
+    value: undefined,
+  })
+
+  assert.strictEqual(result.VALUE, undefined)
+})
+
+test("toEnvTemplate handles boolean values", () => {
+  const result = toEnvTemplate({
+    debug: true,
+    enabled: false,
+  })
+
+  assert.strictEqual(result.DEBUG, true)
+  assert.strictEqual(result.ENABLED, false)
+})
+
+test("toEnvTemplate handles array values", () => {
+  const result = toEnvTemplate({
+    hosts: ["host1", "host2"],
+  })
+
+  // Массивы обрабатываются как объекты, Object.entries для массива возвращает индексы
+  // Но в текущей реализации массивы обрабатываются рекурсивно
+  // Проверяем, что массив преобразуется в плоскую структуру
+  assert.ok("HOSTS" in result || "HOSTS_0" in result)
+})
+
+test("toEnvTemplate uses prefix parameter", () => {
+  const result = toEnvTemplate("value", ["app"])
+
+  assert.strictEqual(result.APP, "value")
+})
+
+test("generateEnvContent generates simple env file", () => {
+  const env = {
+    HOST: "localhost",
+    PORT: 5432,
+  }
+
+  const result = generateEnvContent(env)
+
+  assert.ok(result.includes("HOST=localhost"))
+  assert.ok(result.includes("PORT=5432"))
+  assert.ok(result.endsWith("\n"))
+})
+
+test("generateEnvContent adds prefix to keys", () => {
+  const env = {
+    HOST: "localhost",
+    PORT: 5432,
+  }
+
+  const result = generateEnvContent(env, "APP_")
+
+  assert.ok(result.includes("APP_HOST=localhost"))
+  assert.ok(result.includes("APP_PORT=5432"))
+})
+
+test("generateEnvContent converts boolean to string", () => {
+  const env = {
+    DEBUG: true,
+    ENABLED: false,
+  }
+
+  const result = generateEnvContent(env)
+
+  assert.ok(result.includes("DEBUG=true"))
+  assert.ok(result.includes("ENABLED=false"))
+})
+
+test("generateEnvContent converts number to string", () => {
+  const env = {
+    PORT: 5432,
+    TIMEOUT: 5000,
+  }
+
+  const result = generateEnvContent(env)
+
+  assert.ok(result.includes("PORT=5432"))
+  assert.ok(result.includes("TIMEOUT=5000"))
+})
+
+test("generateEnvContent skips undefined values", () => {
+  const env = {
+    DEFINED: "value",
+    UNDEFINED: undefined,
+  }
+
+  const result = generateEnvContent(env)
+
+  assert.ok(result.includes("DEFINED=value"))
+  assert.ok(!result.includes("UNDEFINED"))
+})
+
+test("generateEnvContent handles array values", () => {
+  const env = {
+    HOSTS: ["host1", "host2", "host3"],
+  }
+
+  const result = generateEnvContent(env)
+
+  assert.ok(result.includes("HOSTS=host1,host2,host3"))
+})
+
+test("generateEnvContent handles Date values", () => {
+  const date = new Date("2024-01-01T00:00:00Z")
+  const env = {
+    CREATED_AT: date,
+  }
+
+  const result = generateEnvContent(env)
+
+  assert.ok(result.includes(`CREATED_AT=${date.toISOString()}`))
+})
+
+test("generateEnvContent handles Set values", () => {
+  const env = {
+    ITEMS: new Set(["item1", "item2"]),
+  }
+
+  const result = generateEnvContent(env)
+
+  assert.ok(result.includes("ITEMS=item1,item2"))
+})
+
+test("generateEnvContent handles Map values", () => {
+  const env = {
+    MAPPING: new Map([
+      ["key1", "value1"],
+      ["key2", "value2"],
+    ]),
+  }
+
+  const result = generateEnvContent(env)
+
+  assert.ok(result.includes("MAPPING=key1=value1,key2=value2"))
+})
+
+test("generateEnvContent handles complex objects as JSON", () => {
+  const env = {
+    CONFIG: { nested: { value: "test" } },
+  }
+
+  const result = generateEnvContent(env)
+
+  assert.ok(result.includes('CONFIG={"nested":{"value":"test"}}'))
+})
+
+test("generateEnvContent generates empty string for empty env", () => {
+  const env = {}
+
+  const result = generateEnvContent(env)
+
+  assert.strictEqual(result, "\n")
+})
+
+test("generateEnvContent handles symbol values", () => {
+  const sym = Symbol("test")
+  const env = {
+    SYMBOL: sym,
+  }
+
+  const result = generateEnvContent(env)
+
+  assert.ok(result.includes(`SYMBOL=${sym.toString()}`))
+})
+
+test("generateEnvContent handles bigint values", () => {
+  const env = {
+    BIG_NUMBER: BigInt("9007199254740991"),
+  }
+
+  const result = generateEnvContent(env)
+
+  assert.ok(result.includes("BIG_NUMBER=9007199254740991"))
+})
