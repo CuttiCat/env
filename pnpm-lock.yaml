@@ -12,8 +12,8 @@ importers:
         specifier: ^1.0.0
         version: 1.0.0
       '@moontalk/types':
-        specifier: ^1.1.0
-        version: 1.1.0
+        specifier: ^1.5.0
+        version: 1.5.0
       dotenv:
         specifier: ^17.2.3
         version: 17.3.1
@@ -304,8 +304,8 @@ packages:
     resolution: {integrity: sha512-+x8fBx/iUyJNyLLEPnuvWRLqiuuZRXRz1VwqZs7JtvEX4if/LRECmSJYOO2EVZ5mOewmSb7rJvkw0e0iALuEKg==, tarball: https://registry.gitflic.ru/company/moontalk/package/-/npm/@moontalk/text/1.0.0/text-1.0.0.tgz}
     engines: {node: '>=22.0.0'}
 
-  '@moontalk/types@1.1.0':
-    resolution: {integrity: sha512-8+7XMLNB+HtGeyO4FPtz51aZApZPhyRiaykijLe47ZVhgEFMvajgDvBQpqtyXsdmXi+n1P3k1EKewG2F+ZbBrg==, tarball: https://registry.gitflic.ru/company/moontalk/package/-/npm/@moontalk/types/1.1.0/types-1.1.0.tgz}
+  '@moontalk/types@1.5.0':
+    resolution: {integrity: sha512-izRfyo+SlO/c/swozehiSD2Jh5YazLNXeNUn+ZMN8LnoKrTWxrgP8VOZW4ckFmZuCdE5LO+gKTi3xCRWQhc6qA==, tarball: https://registry.gitflic.ru/company/moontalk/package/-/npm/@moontalk/types/1.5.0/types-1.5.0.tgz}
     engines: {node: '>=22.0.0'}
 
   '@napi-rs/wasm-runtime@1.1.1':
@@ -900,10 +900,10 @@ snapshots:
 
   '@moontalk/text@1.0.0':
     dependencies:
-      '@moontalk/types': 1.1.0
+      '@moontalk/types': 1.5.0
       safe-stable-stringify: 2.5.0
 
-  '@moontalk/types@1.1.0': {}
+  '@moontalk/types@1.5.0': {}
 
   '@napi-rs/wasm-runtime@1.1.1':
     dependencies:
