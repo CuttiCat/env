@@ -19,8 +19,10 @@
 
 ## Установка
 
+Нужен **Zod 4** как peer-зависимость (та же копия, что и в приложении):
+
 ```bash
-pnpm i @moontalk/env
+pnpm add @moontalk/env zod
 ```
 
 ## Быстрый старт
@@ -102,3 +104,4 @@ generateEnvContent(template, "APP_")
 - Node.js >= 22.0.0
 - pnpm >= 10.17.0
 - TypeScript >= 5.9.0
+- **zod** `^4` (peer dependency)

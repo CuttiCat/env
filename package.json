@@ -28,8 +28,10 @@
     "@moontalk/text": "^1.0.0",
     "@moontalk/objects": "^3.1.0",
     "@moontalk/properties": "^1.0.0",
-    "dotenv": "^17.2.3",
-    "zod": "^4.3.5"
+    "dotenv": "^17.2.3"
+  },
+  "peerDependencies": {
+    "zod": "^4.0.0"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.3.13",
@@ -37,7 +39,8 @@
     "rimraf": "^6.1.0",
     "tsdown": "0.19.0-beta.2",
     "tsx": "^4.19.2",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "zod": "^4.3.5"
   },
   "exports": {
     ".": {
