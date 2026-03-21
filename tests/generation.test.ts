@@ -73,15 +73,21 @@ test("toEnvTemplate handles boolean values", () => {
   assert.strictEqual(result.ENABLED, false)
 })
 
-test("toEnvTemplate handles array values", () => {
+test("toEnvTemplate keeps arrays as a single key with array value", () => {
   const result = toEnvTemplate({
     hosts: ["host1", "host2"],
   })
 
-  // Массивы обрабатываются как объекты, Object.entries для массива возвращает индексы
-  // Но в текущей реализации массивы обрабатываются рекурсивно
-  // Проверяем, что массив преобразуется в плоскую структуру
-  assert.ok("HOSTS" in result || "HOSTS_0" in result)
+  assert.deepStrictEqual(result.HOSTS, ["host1", "host2"])
+  assert.strictEqual(Object.keys(result).length, 1)
+})
+
+test("toEnvTemplate array of numbers stays under one key", () => {
+  const result = toEnvTemplate({
+    ports: [8080, 8443, 3000],
+  })
+
+  assert.deepStrictEqual(result.PORTS, [8080, 8443, 3000])
 })
 
 test("toEnvTemplate uses prefix parameter", () => {
@@ -159,6 +165,16 @@ test("generateEnvContent handles array values", () => {
   const result = generateEnvContent(env)
 
   assert.ok(result.includes("HOSTS=host1,host2,host3"))
+})
+
+test("generateEnvContent escapes commas and backslashes in array string elements", () => {
+  const env = {
+    TAGS: ["a,b", "c\\d"],
+  }
+
+  const result = generateEnvContent(env)
+
+  assert.ok(result.includes("TAGS=a\\,b,c\\\\d"))
 })
 
 test("generateEnvContent handles Date values", () => {

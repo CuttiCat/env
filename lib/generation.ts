@@ -5,7 +5,7 @@ import type { EnvTemplate } from "./types.js"
 /**
  * Преобразует значение в шаблон переменных окружения.
  * Рекурсивно обходит объекты и создает плоскую структуру с ключами в формате SNAKE_CASE.
- * Массивы преобразуются в ключи с индексами (например, hosts: ["a","b"] → HOSTS_0, HOSTS_1).
+ * Массивы остаются значением одного ключа (например, `hosts: ["a","b"]` → `{ HOSTS: ["a","b"] }`).
  *
  * @param value - Значение для преобразования (может быть объектом, примитивом и т.д.)
  * @param prefix - Путь к свойству для рекурсии (массив сегментов ключа)
@@ -18,13 +18,13 @@ import type { EnvTemplate } from "./types.js"
  * // Результат: { DB_HOST: "localhost", DB_PORT: 5432 }
  *
  * toEnvTemplate({ hosts: ["h1", "h2"] })
- * // Результат: { HOSTS_0: "h1", HOSTS_1: "h2" }
+ * // Результат: { HOSTS: ["h1", "h2"] }
  * ```
  */
 export function toEnvTemplate(value: unknown, prefix: readonly string[] = []): EnvTemplate {
   const result: EnvTemplate = {}
 
-  if (value == null || typeof value !== "object") {
+  if (value == null || typeof value !== "object" || Array.isArray(value)) {
     const envKey = toEnvKey(prefix)
     result[envKey] = value
     return result
@@ -43,6 +43,7 @@ export function toEnvTemplate(value: unknown, prefix: readonly string[] = []): E
  * Генерирует содержимое .env файла из шаблона переменных окружения.
  * Преобразует значения в строки и форматирует их в стандартном формате KEY=VALUE.
  * Ключи с `null` не включаются в вывод.
+ * Массивы в шаблоне сериализуются в CSV; в строковых элементах `,` и `\` экранируются как `\,` и `\\`.
  *
  * @param env - Шаблон переменных окружения
  * @param prefix - Префикс для всех ключей (добавляется к каждому ключу)
@@ -78,7 +79,7 @@ export function generateEnvContent(env: DeepReadonly<EnvTemplate>, prefix: strin
         }
 
         if (Array.isArray(value)) {
-          stringValue = value.join(",")
+          stringValue = value.map(escapeEnvCsvArrayElement).join(",")
           break
         }
 
@@ -88,13 +89,16 @@ export function generateEnvContent(env: DeepReadonly<EnvTemplate>, prefix: strin
         }
 
         if (value instanceof Set) {
-          stringValue = Array.from(value).join(",")
+          stringValue = Array.from(value).map(escapeEnvCsvArrayElement).join(",")
           break
         }
 
         if (value instanceof Map) {
           stringValue = Array.from(value.entries())
-            .map(([mapKey, mapValue]) => `${mapKey}=${mapValue}`)
+            .map(
+              ([mapKey, mapValue]) =>
+                `${escapeEnvCsvArrayElement(mapKey)}=${escapeEnvCsvArrayElement(mapValue)}`
+            )
             .join(",")
           break
         }
@@ -111,4 +115,8 @@ export function generateEnvContent(env: DeepReadonly<EnvTemplate>, prefix: strin
   }
 
   return `${lines.join("\n")}\n`
+
+  function escapeEnvCsvArrayElement(v: unknown): string {
+    return typeof v === "string" ? v.replaceAll("\\", "\\\\").replaceAll(",", "\\,") : String(v)
+  }
 }

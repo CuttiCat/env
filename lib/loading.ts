@@ -1,7 +1,8 @@
 import dotenv, { type DotenvPopulateInput } from "dotenv"
 import type { z } from "zod"
 import type { DeepReadonly, FullyUndefinable } from "@moontalk/types"
-import { parseEnv } from "./parsing.js"
+import { parseEnv } from "./parsing/index.js"
+import type { Env } from "./types.js"
 
 /**
  * Опции для загрузки объекта из переменных окружения.
@@ -10,7 +11,7 @@ import { parseEnv } from "./parsing.js"
  */
 export type LoadObjectFromEnvOptions = FullyUndefinable<{
   /** Объект с переменными окружения (по умолчанию process.env) */
-  env: Partial<Record<string, string | undefined>>
+  env: Env
   /** Префикс для фильтрации переменных окружения */
   envPrefix: string
   /** Пропустить ли загрузку из .env файла */

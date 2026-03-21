@@ -8,18 +8,21 @@ importers:
 
   .:
     dependencies:
+      '@moontalk/objects':
+        specifier: ^3.1.0
+        version: 3.1.0
+      '@moontalk/properties':
+        specifier: ^1.0.0
+        version: 1.0.0
       '@moontalk/text':
         specifier: ^1.0.0
         version: 1.0.0
       '@moontalk/types':
-        specifier: ^1.5.0
-        version: 1.5.0
+        specifier: ^1.6.0
+        version: 1.6.0
       dotenv:
         specifier: ^17.2.3
         version: 17.3.1
-      lodash:
-        specifier: ^4.17.21
-        version: 4.17.23
       zod:
         specifier: ^4.3.5
         version: 4.3.6
@@ -27,9 +30,6 @@ importers:
       '@biomejs/biome':
         specifier: ^2.3.13
         version: 2.4.6
-      '@types/lodash':
-        specifier: ^4.17.23
-        version: 4.17.24
       '@types/node':
         specifier: ^25.0.3
         version: 25.3.5
@@ -300,12 +300,20 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
+  '@moontalk/objects@3.1.0':
+    resolution: {integrity: sha512-sKgcYyTcjdx8My5SrJbQ51F3IMFqPpUIa8rT9QqVHG0nfN/I7y4tm+Q8sQPF0BUivCMniDJWENnOs5frs34wLA==, tarball: https://registry.gitflic.ru/company/moontalk/package/-/npm/@moontalk/objects/3.1.0/objects-3.1.0.tgz}
+    engines: {node: '>=22.0.0'}
+
+  '@moontalk/properties@1.0.0':
+    resolution: {integrity: sha512-lKr1zb/FZZRh1ZeAxRIo23kCUfIqY5ls07qqLHQUIFoiExk48+CdxeIbZlIsue3f+WAqtAHenEag3F7mYcXnkw==, tarball: https://registry.gitflic.ru/company/moontalk/package/-/npm/@moontalk/properties/1.0.0/properties-1.0.0.tgz}
+    engines: {node: '>=22.0.0'}
+
   '@moontalk/text@1.0.0':
     resolution: {integrity: sha512-+x8fBx/iUyJNyLLEPnuvWRLqiuuZRXRz1VwqZs7JtvEX4if/LRECmSJYOO2EVZ5mOewmSb7rJvkw0e0iALuEKg==, tarball: https://registry.gitflic.ru/company/moontalk/package/-/npm/@moontalk/text/1.0.0/text-1.0.0.tgz}
     engines: {node: '>=22.0.0'}
 
-  '@moontalk/types@1.5.0':
-    resolution: {integrity: sha512-izRfyo+SlO/c/swozehiSD2Jh5YazLNXeNUn+ZMN8LnoKrTWxrgP8VOZW4ckFmZuCdE5LO+gKTi3xCRWQhc6qA==, tarball: https://registry.gitflic.ru/company/moontalk/package/-/npm/@moontalk/types/1.5.0/types-1.5.0.tgz}
+  '@moontalk/types@1.6.0':
+    resolution: {integrity: sha512-5yekMPJ0n993ZmUV3EJuBngcli0q8OPlyg3cqSJvNhZg1eAfsWmb2kudu7VJ7ksQfOgSbbHLebaXBlbzYDe98A==, tarball: https://registry.gitflic.ru/company/moontalk/package/-/npm/@moontalk/types/1.6.0/types-1.6.0.tgz}
     engines: {node: '>=22.0.0'}
 
   '@napi-rs/wasm-runtime@1.1.1':
@@ -495,9 +503,6 @@ packages:
   '@tybys/wasm-util@0.10.1':
     resolution: {integrity: sha512-9tTaPJLSiejZKx+Bmog4uSubteqTvFrVrURwkmHixBo0G4seD0zUxp98E1DzUBJxLQ3NPwXrGKDiVjwx/DpPsg==}
 
-  '@types/lodash@4.17.24':
-    resolution: {integrity: sha512-gIW7lQLZbue7lRSWEFql49QJJWThrTFFeIMJdp3eH4tKoxm1OvEPg02rm4wCCSHS0cL3/Fizimb35b7k8atwsQ==}
-
   '@types/node@25.3.5':
     resolution: {integrity: sha512-oX8xrhvpiyRCQkG1MFchB09f+cXftgIXb3a7UUa4Y3wpmZPw5tyZGTLWhlESOLq1Rq6oDlc8npVU2/9xiCuXMA==}
 
@@ -581,9 +586,6 @@ packages:
     resolution: {integrity: sha512-/sM3dO2FOzXjKQhJuo0Q173wf2KOo8t4I8vHy6lF9poUp7bKT0/NHE8fPX23PwfhnykfqnC2xRxOnVw5XuGIaA==}
     engines: {node: '>=6'}
     hasBin: true
-
-  lodash@4.17.23:
-    resolution: {integrity: sha512-LgVTMpQtIopCi79SJeDiP0TfWi5CNEc/L/aRdTh3yIvmZXTnheWpKjSZhnvMl8iXbC1tFg9gdHHDMLoV7CnG+w==}
 
   lru-cache@11.2.6:
     resolution: {integrity: sha512-ESL2CrkS/2wTPfuend7Zhkzo2u0daGJ/A2VucJOgQ/C48S/zB8MMeMHSGKYpXhIjbPxfuezITkaBH1wqv00DDQ==}
@@ -898,12 +900,20 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.5.5
 
+  '@moontalk/objects@3.1.0':
+    dependencies:
+      '@moontalk/types': 1.6.0
+
+  '@moontalk/properties@1.0.0':
+    dependencies:
+      '@moontalk/types': 1.6.0
+
   '@moontalk/text@1.0.0':
     dependencies:
-      '@moontalk/types': 1.5.0
+      '@moontalk/types': 1.6.0
       safe-stable-stringify: 2.5.0
 
-  '@moontalk/types@1.5.0': {}
+  '@moontalk/types@1.6.0': {}
 
   '@napi-rs/wasm-runtime@1.1.1':
     dependencies:
@@ -1017,8 +1027,6 @@ snapshots:
       tslib: 2.8.1
     optional: true
 
-  '@types/lodash@4.17.24': {}
-
   '@types/node@25.3.5':
     dependencies:
       undici-types: 7.18.2
@@ -1099,8 +1107,6 @@ snapshots:
   import-without-cache@0.2.5: {}
 
   jsesc@3.1.0: {}
-
-  lodash@4.17.23: {}
 
   lru-cache@11.2.6: {}
 

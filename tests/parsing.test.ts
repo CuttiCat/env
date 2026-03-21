@@ -1,7 +1,9 @@
 import { test } from "node:test"
 import assert from "node:assert"
 import { z } from "zod"
-import { parseEnv } from "@/parsing.js"
+import { compact, deepCompact, deepMerge } from "@moontalk/objects"
+import { toEnvTemplate } from "@/generation.js"
+import { parseEnv } from "@/parsing/index.js"
 
 test("parseEnv parses simple flat object", () => {
   const schema = z.object({
@@ -291,4 +293,554 @@ test("parseEnv handles zero as number", () => {
   })
 
   assert.strictEqual(result.port, 0)
+})
+
+test("parseEnv parses primitive array from comma-separated string (numbers)", () => {
+  const schema = z.object({
+    ids: z.array(z.number()),
+  })
+
+  const env = {
+    IDS: "1,2,3",
+  }
+
+  const result = parseEnv(schema, env, {
+    envPrefix: "",
+    removeEnvPrefix: false,
+  })
+
+  assert.deepStrictEqual(result.ids, [1, 2, 3])
+})
+
+test("parseEnv parses primitive array with spaces after commas", () => {
+  const schema = z.object({
+    values: z.array(z.number()),
+  })
+
+  const env = {
+    VALUES: "1, 2 , 3",
+  }
+
+  const result = parseEnv(schema, env, {
+    envPrefix: "",
+    removeEnvPrefix: false,
+  })
+
+  assert.deepStrictEqual(result.values, [1, 2, 3])
+})
+
+test("parseEnv parses empty primitive array from empty string", () => {
+  const schema = z.object({
+    items: z.array(z.number()),
+  })
+
+  const env = {
+    ITEMS: "",
+  }
+
+  const result = parseEnv(schema, env, {
+    envPrefix: "",
+    removeEnvPrefix: false,
+  })
+
+  assert.deepStrictEqual(result.items, [])
+})
+
+test("parseEnv parses string array: true/false literals need backslash to stay strings", () => {
+  const schema = z.object({
+    tags: z.array(z.string()),
+  })
+
+  const env = {
+    TAGS: "\\true,\\false,hello",
+  }
+
+  const result = parseEnv(schema, env, {
+    envPrefix: "",
+    removeEnvPrefix: false,
+  })
+
+  assert.deepStrictEqual(result.tags, ["true", "false", "hello"])
+})
+
+test("parseEnv parses nested path array from env key", () => {
+  const schema = z.object({
+    app: z.object({
+      ports: z.array(z.number()),
+    }),
+  })
+
+  const env = {
+    APP_PORTS: "8080,8443",
+  }
+
+  const result = parseEnv(schema, env, {
+    envPrefix: "",
+    removeEnvPrefix: false,
+  })
+
+  assert.deepStrictEqual(result.app.ports, [8080, 8443])
+})
+
+test("parseEnv parses escaped comma in string array elements", () => {
+  const schema = z.object({
+    tags: z.array(z.string()),
+  })
+
+  const env = {
+    TAGS: "a\\,b,c",
+  }
+
+  const result = parseEnv(schema, env, {
+    envPrefix: "",
+    removeEnvPrefix: false,
+  })
+
+  assert.deepStrictEqual(result.tags, ["a,b", "c"])
+})
+
+test("parseEnv parses escaped backslash in string array elements", () => {
+  const schema = z.object({
+    tags: z.array(z.string()),
+  })
+
+  const env = {
+    TAGS: "a\\\\b,c",
+  }
+
+  const result = parseEnv(schema, env, {
+    envPrefix: "",
+    removeEnvPrefix: false,
+  })
+
+  assert.deepStrictEqual(result.tags, ["a\\b", "c"])
+})
+
+// /* --- Индексированные ключи HOSTS_0 / HOSTS_1, схема — объект с ключами "0","1" (не z.array) --- */
+
+test("parseEnv reads indexed env keys HOSTS_0, HOSTS_1 when schema uses object with string keys 0, 1", () => {
+  const schema = z.object({
+    hosts: z.object({
+      "0": z.string(),
+      "1": z.string(),
+    }),
+  })
+
+  const env = {
+    HOSTS_0: "alpha",
+    HOSTS_1: "beta",
+  }
+
+  const result = parseEnv(schema, env, {
+    envPrefix: "",
+    removeEnvPrefix: false,
+  })
+
+  assert.deepStrictEqual(result.hosts, { "0": "alpha", "1": "beta" })
+})
+
+test("parseEnv indexed keys work with nested path APP_CONFIG_ITEMS_0", () => {
+  const schema = z.object({
+    app: z.object({
+      config: z.object({
+        items: z.object({
+          "0": z.string(),
+          "1": z.string(),
+        }),
+      }),
+    }),
+  })
+
+  const env = {
+    APP_CONFIG_ITEMS_0: "first",
+    APP_CONFIG_ITEMS_1: "second",
+  }
+
+  const result = parseEnv(schema, env, {
+    envPrefix: "",
+    removeEnvPrefix: false,
+  })
+
+  assert.deepStrictEqual(result.app.config.items, { "0": "first", "1": "second" })
+})
+
+test("parseEnv round-trip: toEnvTemplate array + CSV in env parses back as z.array", () => {
+  const template = toEnvTemplate({
+    hosts: ["x", "y"],
+  })
+
+  assert.deepStrictEqual(template.HOSTS, ["x", "y"])
+
+  const schema = z.object({
+    hosts: z.array(z.string()),
+  })
+
+  const env: Record<string, string> = {
+    HOSTS: "x,y",
+  }
+
+  const result = parseEnv(schema, env, {
+    envPrefix: "",
+    removeEnvPrefix: false,
+  })
+
+  assert.deepStrictEqual(result.hosts, ["x", "y"])
+})
+
+test("parseEnv indexed numeric values under HOSTS_0 with number schema", () => {
+  const schema = z.object({
+    ports: z.object({
+      "0": z.number(),
+      "1": z.number(),
+    }),
+  })
+
+  const env = {
+    PORTS_0: "443",
+    PORTS_1: "80",
+  }
+
+  const result = parseEnv(schema, env, {
+    envPrefix: "",
+    removeEnvPrefix: false,
+  })
+
+  assert.deepStrictEqual(result.ports, { "0": 443, "1": 80 })
+})
+
+// /* --- Edge cases: z.array CSV --- */
+
+test("parseEnv CSV array: negative numbers", () => {
+  const schema = z.object({
+    xs: z.array(z.number()),
+  })
+
+  const env = { XS: "-1,-2,0" }
+
+  const result = parseEnv(schema, env, {
+    envPrefix: "",
+    removeEnvPrefix: false,
+  })
+
+  assert.deepStrictEqual(result.xs, [-1, -2, 0])
+})
+
+test("parseEnv CSV array: booleans", () => {
+  const schema = z.object({
+    flags: z.array(z.boolean()),
+  })
+
+  const env = { FLAGS: "true,false,TRUE" }
+
+  const result = parseEnv(schema, env, {
+    envPrefix: "",
+    removeEnvPrefix: false,
+  })
+
+  assert.deepStrictEqual(result.flags, [true, false, true])
+})
+
+test("parseEnv CSV array: drops empty segments between commas", () => {
+  const schema = z.object({
+    xs: z.array(z.number()),
+  })
+
+  const env = { XS: "1,,2,,,3" }
+
+  const result = parseEnv(schema, env, {
+    envPrefix: "",
+    removeEnvPrefix: false,
+  })
+
+  assert.deepStrictEqual(result.xs, [1, 2, 3])
+})
+
+test("parseEnv CSV array: leading and trailing commas trim empty segments", () => {
+  const schema = z.object({
+    xs: z.array(z.number()),
+  })
+
+  const env = { XS: ",1,2," }
+
+  const result = parseEnv(schema, env, {
+    envPrefix: "",
+    removeEnvPrefix: false,
+  })
+
+  assert.deepStrictEqual(result.xs, [1, 2])
+})
+
+test("parseEnv CSV string array: unicode segments without escaping", () => {
+  const schema = z.object({
+    labels: z.array(z.string()),
+  })
+
+  const env = { LABELS: "café,naïve,русский" }
+
+  const result = parseEnv(schema, env, {
+    envPrefix: "",
+    removeEnvPrefix: false,
+  })
+
+  assert.deepStrictEqual(result.labels, ["café", "naïve", "русский"])
+})
+
+test("parseEnv CSV: lone backslash at end of segment is preserved", () => {
+  const schema = z.object({
+    tags: z.array(z.string()),
+  })
+
+  const env = { TAGS: "a\\" }
+
+  const result = parseEnv(schema, env, {
+    envPrefix: "",
+    removeEnvPrefix: false,
+  })
+
+  assert.deepStrictEqual(result.tags, ["a\\"])
+})
+
+test("parseEnv CSV: segment is only escaped comma", () => {
+  const schema = z.object({
+    tags: z.array(z.string()),
+  })
+
+  const env = { TAGS: "\\,,x" }
+
+  const result = parseEnv(schema, env, {
+    envPrefix: "",
+    removeEnvPrefix: false,
+  })
+
+  assert.deepStrictEqual(result.tags, [",", "x"])
+})
+
+test("parseEnv optional array field omitted in env uses undefined", () => {
+  const schema = z.object({
+    tags: z.array(z.string()).optional(),
+  })
+
+  const result = parseEnv(
+    schema,
+    {},
+    {
+      envPrefix: "",
+      removeEnvPrefix: false,
+    }
+  )
+
+  assert.strictEqual(result.tags, undefined)
+})
+
+test("parseEnv optional array merged from base when env omits key", () => {
+  const schema = z.object({
+    tags: z.array(z.string()).optional(),
+  })
+
+  const result = parseEnv(
+    schema,
+    {},
+    {
+      envPrefix: "",
+      removeEnvPrefix: false,
+      base: { tags: ["from", "base"] },
+    }
+  )
+
+  assert.deepStrictEqual(result.tags, ["from", "base"])
+})
+
+test("parseEnv CSV array with envPrefix and removeEnvPrefix", () => {
+  const schema = z.object({
+    ids: z.array(z.number()),
+  })
+
+  const env = {
+    APP_IDS: "10,20",
+  }
+
+  const result = parseEnv(schema, env, {
+    envPrefix: "APP_",
+    removeEnvPrefix: true,
+  })
+
+  assert.deepStrictEqual(result.ids, [10, 20])
+})
+
+test("parseEnv indexed keys with envPrefix and removeEnvPrefix", () => {
+  const schema = z.object({
+    hosts: z.object({
+      "0": z.string(),
+    }),
+  })
+
+  const env = {
+    APP_HOSTS_0: "only",
+  }
+
+  const result = parseEnv(schema, env, {
+    envPrefix: "APP_",
+    removeEnvPrefix: true,
+  })
+
+  assert.deepStrictEqual(result.hosts, { "0": "only" })
+})
+
+test("parseEnv z.array CSV still works when LIST_0-style keys are not exact primitive indices", () => {
+  const schema = z.object({
+    list: z.array(z.string()),
+  })
+
+  const env = {
+    LIST: "a,b",
+    /* `LIST_0_FOO` не матчится на ^LIST_\\d+$ — не переключает на индексы; CSV остаётся */
+    LIST_0_FOO: "noise",
+  }
+
+  const result = parseEnv(schema, env, {
+    envPrefix: "",
+    removeEnvPrefix: false,
+  })
+
+  assert.deepStrictEqual(result.list, ["a", "b"])
+})
+
+test("parseEnv z.array of primitives prefers LIST_0, LIST_1 over CSV when both patterns exist", () => {
+  const schema = z.object({
+    list: z.array(z.string()),
+  })
+
+  const env = {
+    LIST: "ignored,csv",
+    LIST_0: "first",
+    LIST_1: "second",
+  }
+
+  const result = parseEnv(schema, env, {
+    envPrefix: "",
+    removeEnvPrefix: false,
+  })
+
+  assert.deepStrictEqual(result.list, ["first", "second"])
+})
+
+test("parseEnv z.array of objects requires HOSTS_0_* indexed keys", () => {
+  const schema = z.object({
+    hosts: z.array(
+      z.object({
+        name: z.string(),
+        port: z.number(),
+      })
+    ),
+  })
+
+  const env = {
+    HOSTS_0_NAME: "a",
+    HOSTS_0_PORT: "1",
+    HOSTS_1_NAME: "b",
+    HOSTS_1_PORT: "2",
+  }
+
+  const result = parseEnv(schema, env, {
+    envPrefix: "",
+    removeEnvPrefix: false,
+  })
+
+  assert.deepStrictEqual(result.hosts, [
+    { name: "a", port: 1 },
+    { name: "b", port: 2 },
+  ])
+})
+
+test("parseEnv z.array of objects: empty string sentinel yields empty array", () => {
+  const schema = z.object({
+    hosts: z.array(
+      z.object({
+        id: z.string(),
+      })
+    ),
+  })
+
+  const result = parseEnv(
+    schema,
+    { HOSTS: "" },
+    {
+      envPrefix: "",
+      removeEnvPrefix: false,
+    }
+  )
+
+  assert.deepStrictEqual(result.hosts, [])
+})
+
+test("parseEnv z.array of objects nested field under app", () => {
+  const schema = z.object({
+    app: z.object({
+      replicas: z.array(
+        z.object({
+          zone: z.string(),
+        })
+      ),
+    }),
+  })
+
+  const env = {
+    APP_REPLICAS_0_ZONE: "eu",
+    APP_REPLICAS_1_ZONE: "us",
+  }
+
+  const result = parseEnv(schema, env, {
+    envPrefix: "",
+    removeEnvPrefix: false,
+  })
+
+  assert.deepStrictEqual(result.app.replicas, [{ zone: "eu" }, { zone: "us" }])
+})
+
+/*
+ * parseEnv: deepCompact + deepMerge — отличие от compact, регрессии пайплайна.
+ */
+test("compact: removes only top-level null/undefined", () => {
+  assert.deepStrictEqual(compact({ a: undefined, b: null, c: 1 } as object), { c: 1 })
+})
+
+test("compact: does not strip undefined inside nested objects", () => {
+  const out = compact({ outer: { inner: undefined }, x: 1 } as object)
+  assert.deepStrictEqual(out, { outer: { inner: undefined }, x: 1 })
+})
+
+test("deepMerge after compact: nested undefined still overwrites same path in base (why parseEnv uses deepCompact)", () => {
+  const base = { cfg: { token: "from-base" } }
+  const envSide = { cfg: { token: undefined } }
+  const merged = deepMerge([base, compact(envSide as object)])
+  assert.strictEqual((merged as { cfg: { token?: string } }).cfg.token, undefined)
+})
+
+test("deepMerge after deepCompact: nested undefined does not overwrite base (parseEnv pipeline)", () => {
+  const base = { cfg: { token: "from-base" } }
+  const envSide = { cfg: { token: undefined } }
+  const merged = deepMerge([base, deepCompact(envSide as object)])
+  assert.strictEqual((merged as { cfg: { token?: string } }).cfg.token, "from-base")
+})
+
+test("parseEnv: optional nested leaf absent in env — base kept (missing leaf becomes outer: undefined, deepCompact drops top level)", () => {
+  const schema = z.object({
+    outer: z.object({
+      inner: z.string().optional(),
+    }),
+  })
+
+  const result = parseEnv(
+    schema,
+    {},
+    {
+      envPrefix: "",
+      removeEnvPrefix: false,
+      base: { outer: { inner: "from-base" } },
+    }
+  )
+
+  // Нет OUTER_INNER → buildObjectFromPath на листе возвращает undefined → { outer: undefined };
+  // deepCompact снимает такой ключ → env-side без outer → base не затирается.
+  assert.strictEqual(result.outer.inner, "from-base")
 })

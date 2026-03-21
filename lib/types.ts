@@ -1,4 +1,26 @@
-import type { UnionToIntersection, IsPlainObject, ToSnakeCase } from "@moontalk/types"
+import type {
+  UnionToIntersection,
+  IsPlainObject,
+  ToSnakeCase,
+  FullyUndefinable,
+} from "@moontalk/types"
+
+// Env
+
+/**
+ * Объект с переменными окружения (`.env`).
+ *
+ * @template K - Тип ключей переменных окружения
+ *
+ * @example
+ * ```typescript
+ * type Env = {
+ *   DB_HOST: string
+ *   DB_PORT: string
+ * }
+ * ```
+ */
+export type Env<K extends string = string> = FullyUndefinable<Record<K, string>>
 
 // Env Templates
 
@@ -17,7 +39,7 @@ export type EnvTemplate<K extends string = string> = Partial<Record<K, unknown>>
  *
  * @template T - Шаблон переменных окружения
  */
-export type EnvTemplateToEnv<T extends EnvTemplate> = { [key in keyof T]: string | undefined }
+export type EnvTemplateToEnv<T extends EnvTemplate> = Env<Extract<keyof T, string>>
 
 // Objects to Env
 
