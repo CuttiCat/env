@@ -1,4 +1,4 @@
-import { z } from "zod"
+import type { z } from "zod"
 import type { DeepReadonly, FullyUndefinable } from "@moontalk/types"
 import { deepCompact, deepMerge } from "@moontalk/objects"
 import type { Env } from "../types.js"
@@ -33,9 +33,8 @@ export function parseEnv<T extends z.ZodType>(
   env: Readonly<Env>,
   { envPrefix = "", removeEnvPrefix = false, base = {} }: DeepReadonly<ParseEnvOptions> = {}
 ): z.infer<T> {
-  const jsonSchema = z.toJSONSchema(schema, { unrepresentable: "any" })
   const effectiveEnv = prepareEnv(env, envPrefix, removeEnvPrefix)
-  const paths = extractPaths(jsonSchema)
+  const paths = extractPaths(schema)
   const envObject = buildObject(paths, effectiveEnv)
   const mergedEnvObject = deepMerge([base, deepCompact(envObject)])
   const validatedEnvObject = schema.parse(mergedEnvObject)

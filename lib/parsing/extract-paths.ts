@@ -1,5 +1,7 @@
-import type { z } from "zod"
+import { z } from "zod"
 import type { DeepReadonly } from "@moontalk/types"
+
+// Types
 
 /** Символ для обозначения индекса в массиве. */
 export const ListIndexSymbol = Symbol("list-index")
@@ -7,90 +9,134 @@ export const ListIndexSymbol = Symbol("list-index")
 /** Путь к свойству. */
 export type Path = (string | typeof ListIndexSymbol)[]
 
-/*
- * Извлекает пути к свойствам из JSON Schema.
- * Рекурсивно обходит схему и собирает пути к листьям (скаляры, массивы примитивов, поля внутри элементов массива объектов).
+// Constants
+
+/** Типы, которые считаем листьями. */
+const leafTypes = new Set([
+  "string",
+  "number",
+  "bigint",
+  "boolean",
+  "date",
+  "symbol",
+  "undefined",
+  "null",
+  "void",
+  "never",
+  "unknown",
+  "any",
+  "literal",
+  "enum",
+  "nativeEnum",
+  "custom",
+  "transform",
+])
+
+// Functions
+
+/**
+ * Извлекает пути к листьям из Zod 4 схемы (без `z.toJSONSchema`), чтобы не терять структуру из-за `pipe` / `transform`.
  *
- * Для любого `type: "array"` в путь перед схемой элемента добавляется `ListIndexSymbol` (слот индекса в массиве).
- * Примеры листьев: `["ids", ListIndexSymbol]` (массив чисел/строк и т.д.),
- * `["hosts", ListIndexSymbol, "name"]` (поле объекта в массиве). Реальные индексы `0`, `1`, … подставляются при сборке объекта из env, не здесь.
+ * Для `z.array` перед схемой элемента в путь добавляется `ListIndexSymbol`.
+ * У `object` в результат попадают только пути из рекурсии по полям; пустая рекурсия не добавляет путь к самому объекту.
  *
- * У `object` в результат попадают только пути, которые дала рекурсия по свойствам; при пустом ответе рекурсии путь к полю не добавляется.
- *
- * @param jsonSchema - JSON Schema (например из `z.toJSONSchema`)
+ * @param schema - корневая Zod-схема (обычно `z.object(...)`)
  * @param currentPath - префикс пути для рекурсии
- * @returns Список путей: строковые сегменты и при необходимости `ListIndexSymbol`
  */
-export function extractPaths(
-  jsonSchema: DeepReadonly<z.core.JSONSchema.JSONSchema>,
-  currentPath: Readonly<Path> = []
-): Path[] {
+export function extractPaths(schema: z.ZodType, currentPath: Readonly<Path> = []): Path[] {
   const paths: Path[] = []
+  const base = peelWrappers(schema)
 
-  if (jsonSchema.anyOf != null)
-    for (const option of jsonSchema.anyOf) {
-      if (option.type === "null") continue
-      paths.push(...extractPaths(option, currentPath))
+  if (base instanceof z.ZodObject) {
+    for (const [key, propSchema] of Object.entries(base.shape)) {
+      const newPath = [...currentPath, key]
+      const subPaths = extractPaths(propSchema, newPath)
+
+      if (subPaths.length > 0) paths.push(...subPaths)
     }
 
-  if (jsonSchema.type != null)
-    switch (jsonSchema.type) {
-      case "object":
-        if (jsonSchema.properties == null) break
+    return dedupePaths(paths)
+  }
 
-        for (const [key, property] of Object.entries(jsonSchema.properties)) {
-          if (typeof property === "boolean") continue
+  if (base instanceof z.ZodArray) {
+    const element = base.element as z.ZodType
 
-          const newPath = [...currentPath, key]
-          const newPaths = extractPaths(property, newPath)
-
-          if (newPaths.length > 0) paths.push(...newPaths)
-        }
-
-        break
-
-      case "array": {
-        if (jsonSchema.items == null || typeof jsonSchema.items === "boolean") break
-
-        const itemsSchema = getSingleItemsSchema(jsonSchema.items)
-
-        if (itemsSchema == null) {
-          paths.push([...currentPath])
-          break
-        }
-
-        paths.push(...extractPaths(itemsSchema, [...currentPath, ListIndexSymbol]))
-
-        break
-      }
-
-      case "string":
-      case "number":
-      case "boolean":
-      case "null":
-      case "integer":
-        paths.push([...currentPath])
-        break
+    if (element == null) {
+      paths.push([...currentPath])
+      return dedupePaths(paths)
     }
+
+    paths.push(...extractPaths(element, [...currentPath, ListIndexSymbol]))
+
+    return dedupePaths(paths)
+  }
+
+  if (base instanceof z.ZodUnion) {
+    for (const option of base.options as z.ZodType[])
+      if (option != null) paths.push(...extractPaths(option, currentPath))
+
+    return dedupePaths(paths)
+  }
+
+  if (base instanceof z.ZodIntersection) {
+    const left = base.def.left as z.ZodType
+    const right = base.def.right as z.ZodType
+
+    if (left != null) paths.push(...extractPaths(left, currentPath))
+    if (right != null) paths.push(...extractPaths(right, currentPath))
+
+    return dedupePaths(paths)
+  }
+
+  if (base instanceof z.ZodLazy) {
+    const getter = base.def.getter as () => z.ZodType
+
+    if (typeof getter === "function") paths.push(...extractPaths(getter(), currentPath))
+    else paths.push([...currentPath])
+
+    return dedupePaths(paths)
+  }
+
+  if (base instanceof z.ZodRecord) {
+    const valueSchema = base.def.valueType as z.ZodType
+
+    if (valueSchema != null) {
+      paths.push(...extractPaths(valueSchema, [...currentPath, ListIndexSymbol]))
+    } else {
+      paths.push([...currentPath])
+    }
+
+    return dedupePaths(paths)
+  }
+
+  if (base instanceof z.ZodTuple) {
+    const items = (base.def.items ?? []) as z.ZodType[]
+
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i]
+      if (item != null) paths.push(...extractPaths(item, [...currentPath, String(i)]))
+    }
+
+    const rest = base.def.rest as z.ZodType
+
+    if (rest != null) paths.push(...extractPaths(rest, [...currentPath, ListIndexSymbol]))
+
+    return dedupePaths(paths)
+  }
+
+  if (leafTypes.has(base.def.type)) {
+    paths.push([...currentPath])
+    return dedupePaths(paths)
+  }
+
+  /* set, map и прочее — в env не разворачиваем, считаем листом */
+  paths.push([...currentPath])
 
   return dedupePaths(paths)
 }
 
-function getSingleItemsSchema(
-  items: DeepReadonly<z.core.JSONSchema._JSONSchema | z.core.JSONSchema._JSONSchema[] | undefined>
-): DeepReadonly<z.core.JSONSchema.JSONSchema> | undefined {
-  if (items === undefined || typeof items === "boolean") return undefined
-
-  if (Array.isArray(items)) {
-    const first = items[0]
-    if (first === undefined || typeof first === "boolean") return undefined
-    return first as DeepReadonly<z.core.JSONSchema.JSONSchema>
-  }
-
-  return items as DeepReadonly<z.core.JSONSchema.JSONSchema>
-}
-
-function dedupePaths(paths: Path[]): Path[] {
+/** Убирает дубликаты путей. */
+function dedupePaths(paths: DeepReadonly<Path[]>): Path[] {
   const seen = new Set<string>()
   const out: Path[] = []
 
@@ -100,8 +146,38 @@ function dedupePaths(paths: Path[]): Path[] {
     if (seen.has(key)) continue
 
     seen.add(key)
-    out.push(path)
+    out.push([...path])
   }
 
   return out
+}
+
+/**
+ * Снимает обёртки Zod 4 до «структурного» узла.
+ * Для `pipe`: по умолчанию идём в `in` (вход parse), кроме `z.preprocess`, где `in` — `transform` без формы — тогда `out`.
+ */
+function peelWrappers(schema: z.ZodType): z.ZodType {
+  let current = schema
+
+  while (true) {
+    if (
+      current instanceof z.ZodOptional ||
+      current instanceof z.ZodNullable ||
+      current instanceof z.ZodDefault ||
+      current instanceof z.ZodPrefault ||
+      current instanceof z.ZodReadonly ||
+      current instanceof z.ZodCatch ||
+      current instanceof z.ZodNonOptional
+    ) {
+      current = current.def.innerType as z.ZodType
+      continue
+    }
+
+    if (current instanceof z.ZodPipe) {
+      current = current.def.in as z.ZodType
+      continue
+    }
+
+    return current
+  }
 }
