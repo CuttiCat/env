@@ -1,11 +1,17 @@
 import type { DeepReadonly } from "@moontalk/types"
+import { isPlainObject } from "@moontalk/objects"
 import { toEnvKey } from "./paths.js"
 import type { EnvTemplate } from "./types.js"
 
 /**
  * Преобразует значение в шаблон переменных окружения.
  * Рекурсивно обходит объекты и создает плоскую структуру с ключами в формате SNAKE_CASE.
- * Массивы остаются значением одного ключа (например, `hosts: ["a","b"]` → `{ HOSTS: ["a","b"] }`).
+ *
+ * - Массив **примитивов** (и прочих не–plain-object элементов) — одно значение-массив под одним ключом
+ *   (`hosts: ["a","b"]` → `{ HOSTS: ["a","b"] }`), далее в `.env` — CSV (см. {@link generateEnvContent}).
+ * - Массив **plain-объектов** — как при чтении через {@link parseEnv}: ключи `BASE_0_FOO`, `BASE_1_FOO`, …
+ *   (совпадает с путями из JSON Schema для `z.array(z.object({...}))`).
+ * - Пустой массив — один ключ со значением `[]` → в файле `KEY=` (пустая строка), что парсер трактует как `[]`.
  *
  * @param value - Значение для преобразования (может быть объектом, примитивом и т.д.)
  * @param prefix - Путь к свойству для рекурсии (массив сегментов ключа)
@@ -19,12 +25,28 @@ import type { EnvTemplate } from "./types.js"
  *
  * toEnvTemplate({ hosts: ["h1", "h2"] })
  * // Результат: { HOSTS: ["h1", "h2"] }
+ *
+ * toEnvTemplate({ items: [{ title: "A", href: "/a" }] })
+ * // { ITEMS_0_TITLE: "A", ITEMS_0_HREF: "/a" }
  * ```
  */
 export function toEnvTemplate(value: unknown, prefix: readonly string[] = []): EnvTemplate {
   const result: EnvTemplate = {}
 
-  if (value == null || typeof value !== "object" || Array.isArray(value)) {
+  if (value == null || typeof value !== "object") {
+    const envKey = toEnvKey(prefix)
+    result[envKey] = value
+    return result
+  }
+
+  if (Array.isArray(value)) {
+    if (value.length > 0 && value.every(item => isPlainObject(item))) {
+      for (let i = 0; i < value.length; i++)
+        Object.assign(result, toEnvTemplate(value[i], [...prefix, String(i)]))
+
+      return result
+    }
+
     const envKey = toEnvKey(prefix)
     result[envKey] = value
     return result
@@ -43,7 +65,8 @@ export function toEnvTemplate(value: unknown, prefix: readonly string[] = []): E
  * Генерирует содержимое .env файла из шаблона переменных окружения.
  * Преобразует значения в строки и форматирует их в стандартном формате KEY=VALUE.
  * Ключи с `null` не включаются в вывод.
- * Массивы в шаблоне сериализуются в CSV; в строковых элементах `,` и `\` экранируются как `\,` и `\\`.
+ * Массивы **примитивов** в шаблоне сериализуются в CSV; в строковых элементах `,` и `\` экранируются как `\,` и `\\`.
+ * Массивы объектов в шаблоне не встречаются (их разворачивает {@link toEnvTemplate} в отдельные ключи).
  *
  * @param env - Шаблон переменных окружения
  * @param prefix - Префикс для всех ключей (добавляется к каждому ключу)

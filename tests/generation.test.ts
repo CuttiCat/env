@@ -82,6 +82,27 @@ test("toEnvTemplate keeps arrays as a single key with array value", () => {
   assert.strictEqual(Object.keys(result).length, 1)
 })
 
+test("toEnvTemplate expands array of plain objects to indexed keys", () => {
+  const result = toEnvTemplate({
+    docs: [
+      { title: "Privacy", href: "/privacy" },
+      { title: "Terms", href: "/terms" },
+    ],
+  })
+
+  assert.strictEqual(result.DOCS_0_TITLE, "Privacy")
+  assert.strictEqual(result.DOCS_0_HREF, "/privacy")
+  assert.strictEqual(result.DOCS_1_TITLE, "Terms")
+  assert.strictEqual(result.DOCS_1_HREF, "/terms")
+  assert.strictEqual(Object.keys(result).length, 4)
+})
+
+test("toEnvTemplate empty array stays single key", () => {
+  const result = toEnvTemplate({ docs: [] as { title: string }[] })
+
+  assert.deepStrictEqual(result.DOCS, [])
+})
+
 test("toEnvTemplate array of numbers stays under one key", () => {
   const result = toEnvTemplate({
     ports: [8080, 8443, 3000],

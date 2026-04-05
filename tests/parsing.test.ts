@@ -2,7 +2,7 @@ import { test } from "node:test"
 import assert from "node:assert"
 import { z } from "zod"
 import { compact, deepCompact, deepMerge } from "@moontalk/objects"
-import { toEnvTemplate } from "@/generation.js"
+import { generateEnvContent, toEnvTemplate } from "@/generation.js"
 import { parseEnv } from "@/parsing/index.js"
 
 test("parseEnv parses simple flat object", () => {
@@ -795,6 +795,50 @@ test("parseEnv z.array of objects nested field under app", () => {
   })
 
   assert.deepStrictEqual(result.app.replicas, [{ zone: "eu" }, { zone: "us" }])
+})
+
+test("round-trip: toEnvTemplate array of objects + generateEnvContent + parseEnv", () => {
+  const config = {
+    public: {
+      extraLegalDocuments: [
+        { title: "Doc A", href: "/a" },
+        { title: "Doc B", href: "/b" },
+      ],
+    },
+  }
+
+  const template = toEnvTemplate(config)
+  assert.strictEqual(template.PUBLIC_EXTRA_LEGAL_DOCUMENTS_0_TITLE, "Doc A")
+  assert.strictEqual(template.PUBLIC_EXTRA_LEGAL_DOCUMENTS_0_HREF, "/a")
+  assert.strictEqual(template.PUBLIC_EXTRA_LEGAL_DOCUMENTS_1_TITLE, "Doc B")
+  assert.strictEqual(template.PUBLIC_EXTRA_LEGAL_DOCUMENTS_1_HREF, "/b")
+
+  const schema = z.object({
+    public: z.object({
+      extraLegalDocuments: z.array(
+        z.object({
+          title: z.string(),
+          href: z.string(),
+        })
+      ),
+    }),
+  })
+
+  const envText = generateEnvContent(template)
+  const env: Record<string, string> = {}
+  for (const line of envText.split("\n")) {
+    if (line.trim() === "") continue
+    const eq = line.indexOf("=")
+    if (eq === -1) continue
+    env[line.slice(0, eq)] = line.slice(eq + 1)
+  }
+
+  const parsed = parseEnv(schema, env, {
+    envPrefix: "",
+    removeEnvPrefix: false,
+  })
+
+  assert.deepStrictEqual(parsed.public.extraLegalDocuments, config.public.extraLegalDocuments)
 })
 
 /*
