@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@moontalk/objects':
-        specifier: ^3.1.0
-        version: 3.1.0
+        specifier: ^3.4.0
+        version: 3.4.0
       '@moontalk/properties':
         specifier: ^1.0.0
         version: 1.0.0
@@ -18,8 +18,8 @@ importers:
         specifier: ^1.0.0
         version: 1.0.0
       '@moontalk/types':
-        specifier: ^1.6.0
-        version: 1.6.0
+        specifier: ^1.7.0
+        version: 1.7.0
       dotenv:
         specifier: ^17.2.3
         version: 17.3.1
@@ -300,8 +300,8 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@moontalk/objects@3.1.0':
-    resolution: {integrity: sha512-sKgcYyTcjdx8My5SrJbQ51F3IMFqPpUIa8rT9QqVHG0nfN/I7y4tm+Q8sQPF0BUivCMniDJWENnOs5frs34wLA==, tarball: https://registry.gitflic.ru/company/moontalk/package/-/npm/@moontalk/objects/3.1.0/objects-3.1.0.tgz}
+  '@moontalk/objects@3.4.0':
+    resolution: {integrity: sha512-/xvalGxIO6V49xeRiNkoQSm8u4a3xW1A/C7ds+TFude8/XCopXCEew33XX+wSFeOzHNM9nk1dCqc3oeki4S9jg==, tarball: https://registry.gitflic.ru/company/moontalk/package/-/npm/@moontalk/objects/3.4.0/objects-3.4.0.tgz}
     engines: {node: '>=22.0.0'}
 
   '@moontalk/properties@1.0.0':
@@ -312,8 +312,8 @@ packages:
     resolution: {integrity: sha512-+x8fBx/iUyJNyLLEPnuvWRLqiuuZRXRz1VwqZs7JtvEX4if/LRECmSJYOO2EVZ5mOewmSb7rJvkw0e0iALuEKg==, tarball: https://registry.gitflic.ru/company/moontalk/package/-/npm/@moontalk/text/1.0.0/text-1.0.0.tgz}
     engines: {node: '>=22.0.0'}
 
-  '@moontalk/types@1.6.0':
-    resolution: {integrity: sha512-5yekMPJ0n993ZmUV3EJuBngcli0q8OPlyg3cqSJvNhZg1eAfsWmb2kudu7VJ7ksQfOgSbbHLebaXBlbzYDe98A==, tarball: https://registry.gitflic.ru/company/moontalk/package/-/npm/@moontalk/types/1.6.0/types-1.6.0.tgz}
+  '@moontalk/types@1.7.0':
+    resolution: {integrity: sha512-aMQjHEvX26KLDcAPDJ6oOumyAwTeOXSjjxoP3kk4WqP75vo5RqSorubk1Z6wQACsY8r0Sdv+8joC4BzOG6H1gg==, tarball: https://registry.gitflic.ru/company/moontalk/package/-/npm/@moontalk/types/1.7.0/types-1.7.0.tgz}
     engines: {node: '>=22.0.0'}
 
   '@napi-rs/wasm-runtime@1.1.1':
@@ -900,20 +900,20 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.5.5
 
-  '@moontalk/objects@3.1.0':
+  '@moontalk/objects@3.4.0':
     dependencies:
-      '@moontalk/types': 1.6.0
+      '@moontalk/types': 1.7.0
 
   '@moontalk/properties@1.0.0':
     dependencies:
-      '@moontalk/types': 1.6.0
+      '@moontalk/types': 1.7.0
 
   '@moontalk/text@1.0.0':
     dependencies:
-      '@moontalk/types': 1.6.0
+      '@moontalk/types': 1.7.0
       safe-stable-stringify: 2.5.0
 
-  '@moontalk/types@1.6.0': {}
+  '@moontalk/types@1.7.0': {}
 
   '@napi-rs/wasm-runtime@1.1.1':
     dependencies:
