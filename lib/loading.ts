@@ -1,6 +1,6 @@
 import dotenv, { type DotenvPopulateInput } from "dotenv"
 import type { z } from "zod"
-import type { DeepReadonly, FullyUndefinable } from "@moontalk/types"
+import type { DeepReadonly, FullyUndefinable } from "@cutticat/types"
 import { parseEnv } from "./parsing/index.js"
 import type { Env } from "./types.js"
 

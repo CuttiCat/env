@@ -1,6 +1,6 @@
 import type { z } from "zod"
-import type { DeepReadonly, FullyUndefinable } from "@moontalk/types"
-import { deepCompact, deepMerge } from "@moontalk/objects"
+import type { DeepReadonly, FullyUndefinable } from "@cutticat/types"
+import { deepCompact, deepMerge } from "@cutticat/objects"
 import type { Env } from "../types.js"
 import { prepareEnv } from "./prepare-env.js"
 import { extractPaths } from "./extract-paths.js"
@@ -24,7 +24,7 @@ export type ParseEnvOptions = FullyUndefinable<{
  * Массивы примитивов: CSV (`IDS=1,2,3`) или `IDS_0`, `IDS_1` (если есть точные ключи `IDS_<n>`); пустая строка `IDS=` → `[]`.
  * Массивы объектов: `HOSTS_0_NAME`, `HOSTS_1_PORT`, …; пустой `HOSTS=` → `[]` (явная «пустота» как у примитивных массивов).
  *
- * Перед слиянием с `base` объект из env нормализуется через `deepCompact` из `@moontalk/objects`.
+ * Перед слиянием с `base` объект из env нормализуется через `deepCompact` из `@cutticat/objects`.
  *
  * @throws {z.ZodError} Если данные не соответствуют схеме
  */

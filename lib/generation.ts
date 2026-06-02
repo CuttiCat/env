@@ -1,5 +1,5 @@
-import type { DeepReadonly } from "@moontalk/types"
-import { isPlainObject } from "@moontalk/objects"
+import type { DeepReadonly } from "@cutticat/types"
+import { isPlainObject } from "@cutticat/objects"
 import { toEnvKey } from "./paths.js"
 import type { EnvTemplate } from "./types.js"
 

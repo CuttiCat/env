@@ -1,6 +1,6 @@
-# @moontalk/env
+# @cutticat/env
 
-Библиотека для загрузки, парсинга и генерации переменных окружения в проекте MoonTalk.
+Библиотека для загрузки, парсинга и генерации переменных окружения в проекте CuttiCat.
 
 ## Содержание
 
@@ -22,15 +22,15 @@
 Нужен **Zod 4** как peer-зависимость (та же копия, что и в приложении):
 
 ```bash
-pnpm add @moontalk/env zod
+pnpm add @cutticat/env zod
 ```
 
 ## Быстрый старт
 
 ```typescript
 import { z } from "zod"
-import { parseEnv, toEnvTemplate, generateEnvContent } from "@moontalk/env"
-import { loadObjectFromEnv } from "@moontalk/env/node"
+import { parseEnv, toEnvTemplate, generateEnvContent } from "@cutticat/env"
+import { loadObjectFromEnv } from "@cutticat/env/node"
 
 // Схема конфига
 const schema = z.object({
@@ -60,15 +60,15 @@ generateEnvContent(template, "APP_")
 
 ## Точки входа
 
-- **`@moontalk/env`** — neutral bundle: типы, парсинг, генерация, пути. Без зависимостей от Node.js.
-- **`@moontalk/env/node`** — node bundle: то же самое + `loadObjectFromEnv` (dotenv, process.env).
+- **`@cutticat/env`** — neutral bundle: типы, парсинг, генерация, пути. Без зависимостей от Node.js.
+- **`@cutticat/env/node`** — node bundle: то же самое + `loadObjectFromEnv` (dotenv, process.env).
 
 ## API
 
 ### Функции
 
 - `parseEnv(schema, env, options?)` — парсит env в типизированный объект по Zod схеме
-- `loadObjectFromEnv(schema, options?)` — загружает `.env`, затем парсит (только `@moontalk/env/node`)
+- `loadObjectFromEnv(schema, options?)` — загружает `.env`, затем парсит (только `@cutticat/env/node`)
 - `toEnvTemplate(value, prefix?)` — преобразует объект в плоский шаблон с SNAKE_CASE ключами
 - `generateEnvContent(env, prefix?)` — генерирует строку `.env` из шаблона
 - `toEnvKey(path)` — преобразует путь `["db", "host"]` в ключ `"DB_HOST"`

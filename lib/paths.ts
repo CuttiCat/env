@@ -1,5 +1,5 @@
-import type { PropertyPath } from "@moontalk/properties"
-import { toSnakeCase, toUpperCase } from "@moontalk/text"
+import type { PropertyPath } from "@cutticat/properties"
+import { toSnakeCase, toUpperCase } from "@cutticat/text"
 
 /**
  * Преобразует путь из массива строк и чисел в ключ переменной окружения.

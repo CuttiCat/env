@@ -1,4 +1,4 @@
-# Скрипты @moontalk/env
+# Скрипты @cutticat/env
 
 > Документация по скриптам [`package.json`](../package.json) библиотеки env
 

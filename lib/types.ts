@@ -3,7 +3,7 @@ import type {
   IsPlainObject,
   ToSnakeCase,
   FullyUndefinable,
-} from "@moontalk/types"
+} from "@cutticat/types"
 
 // Env
 
