@@ -867,6 +867,31 @@ test("deepMerge after deepCompact: nested undefined does not overwrite base (par
   assert.strictEqual((merged as { cfg: { token?: string } }).cfg.token, "from-base")
 })
 
+test("parseEnv: partial nested object with field defaults does not wipe set env keys", () => {
+  const schema = z.object({
+    cutticat: z.object({
+      minio: z.object({
+        host: z.string().default("localhost"),
+        port: z.number().default(9000),
+        user: z.string().default("cutticat"),
+      }),
+    }),
+  })
+
+  const result = parseEnv(
+    schema,
+    { CUTTICAT_MINIO_HOST: "minio" },
+    {
+      envPrefix: "",
+      removeEnvPrefix: false,
+    }
+  )
+
+  assert.strictEqual(result.cutticat.minio.host, "minio")
+  assert.strictEqual(result.cutticat.minio.port, 9000)
+  assert.strictEqual(result.cutticat.minio.user, "cutticat")
+})
+
 test("parseEnv: optional nested leaf absent in env — base kept (missing leaf becomes outer: undefined, deepCompact drops top level)", () => {
   const schema = z.object({
     outer: z.object({

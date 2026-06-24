@@ -17,6 +17,7 @@ export function buildObject(
 
   for (const path of paths) {
     const pathObject = buildObjectFromPath([], path, envVars)
+    if (pathObject === undefined) continue
     result = deepMerge([result, pathObject], { arrayMergePolicy: "merge" }) as typeof result
   }
 
@@ -48,8 +49,11 @@ function buildObjectFromPath(
       }
     }
 
+    const child = buildObjectFromPath(nextPropertyPath, schemaPath, envVars)
+    if (child === undefined) return undefined
+
     return {
-      [schemaPathSegment]: buildObjectFromPath(nextPropertyPath, schemaPath, envVars),
+      [schemaPathSegment]: child,
     }
   } else if (schemaPathSegment === ListIndexSymbol) {
     if (propertyPath.length + 1 === schemaPath.length) {

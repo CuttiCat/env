@@ -4,7 +4,7 @@
     "registry": "https://registry.gitflic.ru/company/cutticat/package/-/npm/",
     "access": "restricted"
   },
-  "version": "2.2.0",
+  "version": "2.2.1",
   "description": "CuttiCat library for working with environment variables",
   "author": "Maksim Victorovich Fomin",
   "type": "module",
