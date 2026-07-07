@@ -3,7 +3,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "version": "2.2.3",
+  "version": "2.2.4",
   "description": "CuttiCat library for working with environment variables",
   "author": "Maksim Victorovich Fomin",
   "repository": {
@@ -38,10 +38,10 @@
     "test:coverage": "tsx --test --experimental-test-coverage \"./tests/**/*.test.ts\""
   },
   "dependencies": {
-    "@cutticat/objects": "^3.4.0",
-    "@cutticat/properties": "^1.0.0",
-    "@cutticat/text": "^1.0.0",
-    "@cutticat/types": "^1.7.0",
+    "@cutticat/objects": "^3.4.2",
+    "@cutticat/properties": "^1.0.2",
+    "@cutticat/text": "^1.0.2",
+    "@cutticat/types": "^1.7.2",
     "dotenv": "^17.4.2"
   },
   "devDependencies": {
