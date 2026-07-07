@@ -3,13 +3,14 @@
   "publishConfig": {
     "access": "public"
   },
-  "version": "2.2.2",
+  "version": "2.2.3",
   "description": "CuttiCat library for working with environment variables",
   "author": "Maksim Victorovich Fomin",
   "repository": {
     "type": "git",
-    "url": "git+https://gitflic.ru/project/cutticat-npm/env.git"
+    "url": "https://gitflic.ru/project/cutticat-npm/env"
   },
+  "homepage": "https://cutticat.com",
   "keywords": [
     "environment-variables",
     "env",
@@ -43,9 +44,6 @@
     "@cutticat/types": "^1.7.0",
     "dotenv": "^17.4.2"
   },
-  "peerDependencies": {
-    "zod": "^4.0.0"
-  },
   "devDependencies": {
     "@biomejs/biome": "^2.4.16",
     "@types/node": "^25.9.1",
@@ -54,6 +52,9 @@
     "tsx": "^4.22.4",
     "typescript": "^5.9.3",
     "zod": "^4.4.3"
+  },
+  "peerDependencies": {
+    "zod": "^4.0.0"
   },
   "exports": {
     ".": {
