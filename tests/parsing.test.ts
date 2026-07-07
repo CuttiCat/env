@@ -48,9 +48,9 @@ test("parseEnv parses nested object", () => {
 })
 
 test("parseEnv filters by prefix", () => {
-  // Когда removeEnvPrefix: false, ключи остаются с префиксом APP_
-  // Но схема ожидает ключи без префикса, поэтому нужно использовать removeEnvPrefix: true
-  // или изменить схему. Проверяем, что фильтрация работает правильно
+  // When removeEnvPrefix: false, keys keep the APP_ prefix
+  // But the schema expects keys without prefix, so use removeEnvPrefix: true
+  // or change the schema. Verifies that filtering works correctly
   const schema = z.object({
     host: z.string(),
     port: z.number(),
@@ -64,7 +64,7 @@ test("parseEnv filters by prefix", () => {
 
   const result = parseEnv(schema, env, {
     envPrefix: "APP_",
-    removeEnvPrefix: true, // Удаляем префикс, чтобы ключи соответствовали схеме
+    removeEnvPrefix: true, // Remove prefix so keys match the schema
   })
 
   assert.strictEqual(result.host, "localhost")
@@ -416,7 +416,7 @@ test("parseEnv parses escaped backslash in string array elements", () => {
   assert.deepStrictEqual(result.tags, ["a\\b", "c"])
 })
 
-// /* --- Индексированные ключи HOSTS_0 / HOSTS_1, схема — объект с ключами "0","1" (не z.array) --- */
+// /* --- Indexed keys HOSTS_0 / HOSTS_1, schema — object with keys "0","1" (not z.array) --- */
 
 test("parseEnv reads indexed env keys HOSTS_0, HOSTS_1 when schema uses object with string keys 0, 1", () => {
   const schema = z.object({
@@ -693,7 +693,7 @@ test("parseEnv z.array CSV still works when LIST_0-style keys are not exact prim
 
   const env = {
     LIST: "a,b",
-    /* `LIST_0_FOO` не матчится на ^LIST_\\d+$ — не переключает на индексы; CSV остаётся */
+    /* `LIST_0_FOO` does not match ^LIST_\\d+$ — does not switch to indexes; CSV remains */
     LIST_0_FOO: "noise",
   }
 
@@ -842,7 +842,7 @@ test("round-trip: toEnvTemplate array of objects + generateEnvContent + parseEnv
 })
 
 /*
- * parseEnv: deepCompact + deepMerge — отличие от compact, регрессии пайплайна.
+ * parseEnv: deepCompact + deepMerge — difference from compact, pipeline regressions.
  */
 test("compact: removes only top-level null/undefined", () => {
   assert.deepStrictEqual(compact({ a: undefined, b: null, c: 1 } as object), { c: 1 })
@@ -909,7 +909,7 @@ test("parseEnv: optional nested leaf absent in env — base kept (missing leaf b
     }
   )
 
-  // Нет OUTER_INNER → buildObjectFromPath на листе возвращает undefined → { outer: undefined };
-  // deepCompact снимает такой ключ → env-side без outer → base не затирается.
+  // No OUTER_INNER → buildObjectFromPath on leaf returns undefined → { outer: undefined };
+  // deepCompact removes such key → env-side without outer → base is not overwritten.
   assert.strictEqual(result.outer.inner, "from-base")
 })

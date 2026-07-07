@@ -4,27 +4,27 @@ import { toEnvKey } from "./paths.js"
 import type { EnvTemplate } from "./types.js"
 
 /**
- * Преобразует значение в шаблон переменных окружения.
- * Рекурсивно обходит объекты и создает плоскую структуру с ключами в формате SNAKE_CASE.
+ * Converts a value to an environment variable template.
+ * Recursively traverses objects and creates a flat structure with SNAKE_CASE keys.
  *
- * - Массив **примитивов** (и прочих не–plain-object элементов) — одно значение-массив под одним ключом
- *   (`hosts: ["a","b"]` → `{ HOSTS: ["a","b"] }`), далее в `.env` — CSV (см. {@link generateEnvContent}).
- * - Массив **plain-объектов** — как при чтении через {@link parseEnv}: ключи `BASE_0_FOO`, `BASE_1_FOO`, …
- *   (совпадает с путями из JSON Schema для `z.array(z.object({...}))`).
- * - Пустой массив — один ключ со значением `[]` → в файле `KEY=` (пустая строка), что парсер трактует как `[]`.
+ * - **Primitive** arrays (and other non–plain-object elements) — single array value under one key
+ *   (`hosts: ["a","b"]` → `{ HOSTS: ["a","b"] }`), then in `.env` — CSV (see {@link generateEnvContent}).
+ * - **Plain-object** arrays — same as reading via {@link parseEnv}: keys `BASE_0_FOO`, `BASE_1_FOO`, …
+ *   (matches paths from JSON Schema for `z.array(z.object({...}))`).
+ * - Empty array — one key with value `[]` → in file `KEY=` (empty string), which the parser treats as `[]`.
  *
- * @param value - Значение для преобразования (может быть объектом, примитивом и т.д.)
- * @param prefix - Путь к свойству для рекурсии (массив сегментов ключа)
- * @returns Шаблон переменных окружения с ключами в формате SNAKE_CASE
+ * @param value - Value to convert (may be object, primitive, etc.)
+ * @param prefix - Property path for recursion (array of key segments)
+ * @returns Environment variable template with SNAKE_CASE keys
  *
  * @example
  * ```typescript
  * const config = { db: { host: "localhost", port: 5432 } }
  * toEnvTemplate(config)
- * // Результат: { DB_HOST: "localhost", DB_PORT: 5432 }
+ * // Result: { DB_HOST: "localhost", DB_PORT: 5432 }
  *
  * toEnvTemplate({ hosts: ["h1", "h2"] })
- * // Результат: { HOSTS: ["h1", "h2"] }
+ * // Result: { HOSTS: ["h1", "h2"] }
  *
  * toEnvTemplate({ items: [{ title: "A", href: "/a" }] })
  * // { ITEMS_0_TITLE: "A", ITEMS_0_HREF: "/a" }
@@ -62,21 +62,21 @@ export function toEnvTemplate(value: unknown, prefix: readonly string[] = []): E
 }
 
 /**
- * Генерирует содержимое .env файла из шаблона переменных окружения.
- * Преобразует значения в строки и форматирует их в стандартном формате KEY=VALUE.
- * Ключи с `null` не включаются в вывод.
- * Массивы **примитивов** в шаблоне сериализуются в CSV; в строковых элементах `,` и `\` экранируются как `\,` и `\\`.
- * Массивы объектов в шаблоне не встречаются (их разворачивает {@link toEnvTemplate} в отдельные ключи).
+ * Generates .env file content from an environment variable template.
+ * Converts values to strings and formats them in standard KEY=VALUE format.
+ * Keys with `null` are not included in output.
+ * **Primitive** arrays in the template are serialized as CSV; in string elements `,` and `\` are escaped as `\,` and `\\`.
+ * Object arrays do not appear in the template (they are expanded by {@link toEnvTemplate} into separate keys).
  *
- * @param env - Шаблон переменных окружения
- * @param prefix - Префикс для всех ключей (добавляется к каждому ключу)
- * @returns Строка с содержимым .env файла (каждая строка в формате KEY=VALUE)
+ * @param env - Environment variable template
+ * @param prefix - Prefix for all keys (prepended to each key)
+ * @returns String with .env file content (each line in KEY=VALUE format)
  *
  * @example
  * ```typescript
  * const env = { DB_HOST: "localhost", DB_PORT: 5432 }
  * generateEnvContent(env, "APP_")
- * // Результат: "APP_DB_HOST=localhost\nAPP_DB_PORT=5432\n"
+ * // Result: "APP_DB_HOST=localhost\nAPP_DB_PORT=5432\n"
  * ```
  */
 export function generateEnvContent(env: DeepReadonly<EnvTemplate>, prefix: string = ""): string {

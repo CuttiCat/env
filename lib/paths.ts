@@ -2,12 +2,12 @@ import type { PropertyPath } from "@cutticat/properties"
 import { toSnakeCase, toUpperCase } from "@cutticat/text"
 
 /**
- * Преобразует путь из массива строк и чисел в ключ переменной окружения.
- * Строковые элементы преобразуются в SNAKE_CASE и объединяются через подчеркивание.
- * Числовые элементы преобразуются в строки и объединяются через подчеркивание.
+ * Converts a path from an array of strings and numbers to an environment variable key.
+ * String elements are converted to SNAKE_CASE and joined with underscores.
+ * Numeric elements are converted to strings and joined with underscores.
  *
- * @param path - Массив строк и чисел, представляющий путь к свойству (например, ["db", "host"])
- * @returns Ключ переменной окружения в формате SNAKE_CASE (например, "DB_HOST")
+ * @param path - Array of strings and numbers representing a property path (e.g. ["db", "host"])
+ * @returns Environment variable key in SNAKE_CASE format (e.g. "DB_HOST")
  *
  * @example
  * ```typescript

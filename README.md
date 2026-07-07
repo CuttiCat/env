@@ -1,38 +1,38 @@
 # @cutticat/env
 
-Библиотека для загрузки, парсинга и генерации переменных окружения в проекте CuttiCat.
+Library for loading, parsing, and generating environment variables.
 
-## Содержание
+## Table of Contents
 
-- [Обзор](#обзор)
-- [Установка](#установка)
-- [Быстрый старт](#быстрый-старт)
-- [Точки входа](#точки-входа)
+- [Overview](#overview)
+- [Installation](#installation)
+- [Quick Start](#quick-start)
+- [Entry Points](#entry-points)
 - [API](#api)
-- [Особенности](#особенности)
-- [Документация](#документация)
-- [Требования](#требования)
+- [Features](#features)
+- [Documentation](#documentation)
+- [Requirements](#requirements)
 
-## Обзор
+## Overview
 
-Библиотека предоставляет функции для парсинга переменных окружения через Zod, загрузки из `.env` файлов и генерации `.env` содержимого. Поддерживает вложенные объекты — ключи автоматически преобразуются в SNAKE_CASE (например, `db.host` → `DB_HOST`).
+The library provides functions for parsing environment variables through Zod, loading from `.env` files, and generating `.env` content. Supports nested objects — keys are automatically converted to SNAKE_CASE (e.g. `db.host` → `DB_HOST`).
 
-## Установка
+## Installation
 
-Нужен **Zod 4** как peer-зависимость (та же копия, что и в приложении):
+Requires **Zod 4** as a peer dependency (the same copy as in your application):
 
 ```bash
 pnpm add @cutticat/env zod
 ```
 
-## Быстрый старт
+## Quick Start
 
 ```typescript
 import { z } from "zod"
 import { parseEnv, toEnvTemplate, generateEnvContent } from "@cutticat/env"
 import { loadObjectFromEnv } from "@cutticat/env/node"
 
-// Схема конфига
+// Config schema
 const schema = z.object({
   db: z.object({
     host: z.string(),
@@ -40,66 +40,67 @@ const schema = z.object({
   }),
 })
 
-// Парсинг из готового объекта (neutral)
+// Parse from a ready-made object (neutral)
 const config = parseEnv(schema, process.env, {
   envPrefix: "APP_",
   removeEnvPrefix: true,
 })
 
-// Загрузка из .env файла (node)
+// Load from .env file (node)
 const configFromFile = loadObjectFromEnv(schema, {
   envPrefix: "APP_",
   dotenvPath: ".env.local",
 })
 
-// Генерация .env содержимого
+// Generate .env content
 const template = toEnvTemplate({ db: { host: "localhost", port: 5432 } })
 generateEnvContent(template, "APP_")
 // "APP_DB_HOST=localhost\nAPP_DB_PORT=5432\n"
 ```
 
-## Точки входа
+## Entry Points
 
-- **`@cutticat/env`** — neutral bundle: типы, парсинг, генерация, пути. Без зависимостей от Node.js.
-- **`@cutticat/env/node`** — node bundle: то же самое + `loadObjectFromEnv` (dotenv, process.env).
+- **`@cutticat/env`** — neutral bundle: types, parsing, generation, paths. No Node.js dependencies.
+- **`@cutticat/env/node`** — node bundle: same as above + `loadObjectFromEnv` (dotenv, process.env).
 
 ## API
 
-### Функции
+### Functions
 
-- `parseEnv(schema, env, options?)` — парсит env в типизированный объект по Zod схеме
-- `loadObjectFromEnv(schema, options?)` — загружает `.env`, затем парсит (только `@cutticat/env/node`)
-- `toEnvTemplate(value, prefix?)` — преобразует объект в плоский шаблон с SNAKE_CASE ключами
-- `generateEnvContent(env, prefix?)` — генерирует строку `.env` из шаблона
-- `toEnvKey(path)` — преобразует путь `["db", "host"]` в ключ `"DB_HOST"`
+- `parseEnv(schema, env, options?)` — parses env into a typed object using a Zod schema
+- `loadObjectFromEnv(schema, options?)` — loads `.env`, then parses (only `@cutticat/env/node`)
+- `toEnvTemplate(value, prefix?)` — converts an object into a flat template with SNAKE_CASE keys
+- `generateEnvContent(env, prefix?)` — generates an `.env` string from a template
+- `toEnvKey(path)` — converts path `["db", "host"]` to key `"DB_HOST"`
 
-### Типы
+### Types
 
-- `EnvTemplate` — шаблон переменных окружения
-- `ObjectToEnv<T>` — преобразование типа объекта в тип env (SNAKE_CASE ключи)
-- `ParseEnvOptions` — опции парсинга (`envPrefix`, `removeEnvPrefix`, `base`)
-- `LoadObjectFromEnvOptions` — опции загрузки (`env`, `envPrefix`, `dotenvPath` и др.)
+- `EnvTemplate` — environment variable template
+- `ObjectToEnv<T>` — converts object type to env type (SNAKE_CASE keys)
+- `ParseEnvOptions` — parsing options (`envPrefix`, `removeEnvPrefix`, `base`)
+- `LoadObjectFromEnvOptions` — loading options (`env`, `envPrefix`, `dotenvPath`, etc.)
 
-## Особенности
+## Features
 
-- **Массивы в `toEnvTemplate`** — один ключ со значением-массивом: `{ hosts: ["a","b"] }` → `{ HOSTS: ["a","b"] }`. В `generateEnvContent` такой массив сериализуется в CSV в одной строке.
-- **`null` в `generateEnvContent`** — ключи с `null` пропускаются (формат `.env` не поддерживает null).
-- **Авто-конвертация в `parseEnv`** — строки `"true"`/`"false"` → boolean, чисто числовые строки → number. Пустая строка `""` остаётся строкой. Префикс `\` отключает авто-конвертацию (например `\true` → строка `"true"`).
-- **Массивы примитивов в `parseEnv`** — либо одна переменная CSV (`IDS=1,2,3`, пустое → `[]`), либо индексы `IDS_0`, `IDS_1`, … (если в env есть хотя бы один ключ вида `IDS_<n>` **без** суффикса после `_<n>`, используется индексированный формат; CSV в `IDS` тогда игнорируется). В CSV элементах: `\,` и `\\`; в `generateEnvContent` для массивов строк — то же экранирование.
-- **Массивы объектов в `parseEnv`** — индексированные ключи `HOSTS_0_NAME`, `HOSTS_1_PORT`, …; пустой массив задаётся явно: `HOSTS=` (как `IDS=` для примитивов). В шаблоне из `toEnvTemplate` массив лежит целиком под `HOSTS`; в env для объектов по-прежнему нужны индексированные ключи или сентинел `HOSTS=`.
-- **`base` в `parseEnv`** — можно передать объект с дефолтами: он сливается с тем, что прочитано из env; значения из env имеют приоритет при совпадении путей.
+- **Arrays in `toEnvTemplate`** — one key with an array value: `{ hosts: ["a","b"] }` → `{ HOSTS: ["a","b"] }`. In `generateEnvContent` such an array is serialized as CSV on a single line.
+- **`null` in `generateEnvContent`** — keys with `null` are skipped (the `.env` format does not support null).
+- **Auto-conversion in `parseEnv`** — strings `"true"`/`"false"` → boolean, purely numeric strings → number. Empty string `""` remains a string. A `\` prefix disables auto-conversion (e.g. `\true` → string `"true"`).
+- **Primitive arrays in `parseEnv`** — either a single CSV variable (`IDS=1,2,3`, empty → `[]`), or indexed keys `IDS_0`, `IDS_1`, … (if env contains at least one key of the form `IDS_<n>` **without** a suffix after `_<n>`, the indexed format is used; CSV in `IDS` is then ignored). In CSV elements: `\,` and `\\`; in `generateEnvContent` for string arrays — the same escaping.
+- **Object arrays in `parseEnv`** — indexed keys `HOSTS_0_NAME`, `HOSTS_1_PORT`, …; empty array is set explicitly: `HOSTS=` (same as `IDS=` for primitives). In the template from `toEnvTemplate` the array sits entirely under `HOSTS`; in env for objects you still need indexed keys or the sentinel `HOSTS=`.
+- **`base` in `parseEnv`** — you can pass an object with defaults: it is merged with what was read from env; env values take priority when paths match.
 
-## Документация
+## Documentation
 
-Подробная документация:
+Detailed documentation:
 
-- [Структура проекта](documents/STRUCTURE.md)
-- [Скрипты](documents/SCRIPTS.md)
-- [Руководство по стилю](documents/STYLE_GUIDE.md)
+- [Project structure](documents/STRUCTURE.md)
+- [Scripts](documents/SCRIPTS.md)
+- [Style guide](documents/STYLE_GUIDE.md)
+- [Contributing](documents/CONTRIBUTING.md)
 
-Полная документация API доступна в JSDoc-комментариях. Используйте автодополнение IDE для просмотра.
+Full API documentation is available in JSDoc comments. Use IDE autocomplete to browse it.
 
-## Требования
+## Requirements
 
 - Node.js >= 22.0.0
 - pnpm >= 10.17.0

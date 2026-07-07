@@ -20,9 +20,9 @@
 //       skipDotenvLoading: true,
 //     })
 
-//     // loadObjectFromEnv использует removeEnvPrefix: true по умолчанию
-//     // поэтому TEST_VAR становится VAR после удаления префикса
-//     // Схема ожидает var, который соответствует VAR
+//     // loadObjectFromEnv uses removeEnvPrefix: true by default
+//     // so TEST_VAR becomes VAR after prefix removal
+//     // Schema expects var, which corresponds to VAR
 //     assert.strictEqual(result.var, "test-value")
 //   } finally {
 //     if (originalValue !== undefined) {

@@ -7,26 +7,26 @@ import { extractPaths } from "./extract-paths.js"
 import { buildObject } from "./build-object.js"
 
 /**
- * Опции для парсинга переменных окружения.
+ * Options for parsing environment variables.
  */
 export type ParseEnvOptions = FullyUndefinable<{
-  /** Префикс для фильтрации переменных окружения (например, "APP_") */
+  /** Prefix for filtering environment variables (e.g. "APP_") */
   envPrefix: string
-  /** Удалять ли префикс из ключей переменных окружения после фильтрации */
+  /** Whether to remove the prefix from environment variable keys after filtering */
   removeEnvPrefix: boolean
-  /** Базовый объект, который будет объединен с результатом парсинга */
+  /** Base object to merge with parsing result */
   base: object
 }>
 
 /**
- * Парсит переменные окружения в типизированный объект на основе Zod схемы.
+ * Parses environment variables into a typed object based on a Zod schema.
  *
- * Массивы примитивов: CSV (`IDS=1,2,3`) или `IDS_0`, `IDS_1` (если есть точные ключи `IDS_<n>`); пустая строка `IDS=` → `[]`.
- * Массивы объектов: `HOSTS_0_NAME`, `HOSTS_1_PORT`, …; пустой `HOSTS=` → `[]` (явная «пустота» как у примитивных массивов).
+ * Primitive arrays: CSV (`IDS=1,2,3`) or `IDS_0`, `IDS_1` (if exact keys `IDS_<n>` exist); empty string `IDS=` → `[]`.
+ * Object arrays: `HOSTS_0_NAME`, `HOSTS_1_PORT`, …; empty `HOSTS=` → `[]` (explicit emptiness like primitive arrays).
  *
- * Перед слиянием с `base` объект из env нормализуется через `deepCompact` из `@cutticat/objects`.
+ * Before merging with `base`, the env object is normalized via `deepCompact` from `@cutticat/objects`.
  *
- * @throws {z.ZodError} Если данные не соответствуют схеме
+ * @throws {z.ZodError} If data does not match the schema
  */
 export function parseEnv<T extends z.ZodType>(
   schema: T,

@@ -8,9 +8,9 @@ import type {
 // Env
 
 /**
- * Объект с переменными окружения (`.env`).
+ * Environment variables object (`.env`).
  *
- * @template K - Тип ключей переменных окружения
+ * @template K - Environment variable key type
  *
  * @example
  * ```typescript
@@ -25,29 +25,29 @@ export type Env<K extends string = string> = FullyUndefinable<Record<K, string>>
 // Env Templates
 
 /**
- * Шаблон переменных окружения.
- * Представляет объект, где ключи - это имена переменных окружения,
- * а значения - их типизированные значения.
+ * Environment variable template.
+ * Represents an object where keys are environment variable names
+ * and values are their typed values.
  *
- * @template K - Тип ключей переменных окружения
+ * @template K - Environment variable key type
  */
 export type EnvTemplate<K extends string = string> = Partial<Record<K, unknown>>
 
 /**
- * Преобразует шаблон переменных окружения в тип, где все значения являются строками или undefined.
- * Используется для типизации переменных окружения, которые всегда являются строками.
+ * Converts an environment variable template to a type where all values are strings or undefined.
+ * Used for typing environment variables that are always strings.
  *
- * @template T - Шаблон переменных окружения
+ * @template T - Environment variable template
  */
 export type EnvTemplateToEnv<T extends EnvTemplate> = Env<Extract<keyof T, string>>
 
 // Objects to Env
 
 /**
- * Преобразует объект в тип переменных окружения.
- * Все вложенные объекты преобразуются в переменные окружения с префиксами через подчеркивание.
+ * Converts an object to an environment variable type.
+ * All nested objects are converted to environment variables with underscore prefixes.
  *
- * @template T - Тип объекта для преобразования
+ * @template T - Object type to convert
  *
  * @example
  * ```typescript
@@ -61,10 +61,10 @@ export type ObjectToEnv<T extends Record<string, unknown>> = EnvTemplateToEnv<
 >
 
 /**
- * Преобразует объект в шаблон переменных окружения.
- * Рекурсивно преобразует вложенные объекты в плоскую структуру с ключами в формате SNAKE_CASE.
+ * Converts an object to an environment variable template.
+ * Recursively converts nested objects into a flat structure with SNAKE_CASE keys.
  *
- * @template T - Тип объекта для преобразования
+ * @template T - Object type to convert
  */
 export type ObjectToEnvTemplate<T extends Record<string, unknown>> = UnionToIntersection<
   EnvEntry<T>

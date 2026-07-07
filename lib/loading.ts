@@ -5,43 +5,43 @@ import { parseEnv } from "./parsing/index.js"
 import type { Env } from "./types.js"
 
 /**
- * Опции для загрузки объекта из переменных окружения.
+ * Options for loading an object from environment variables.
  *
- * @template ObjectType - Тип загружаемого объекта
+ * @template ObjectType - Type of the loaded object
  */
 export type LoadObjectFromEnvOptions = FullyUndefinable<{
-  /** Объект с переменными окружения (по умолчанию process.env) */
+  /** Environment variables object (defaults to process.env) */
   env: Env
-  /** Префикс для фильтрации переменных окружения */
+  /** Prefix for filtering environment variables */
   envPrefix: string
-  /** Пропустить ли загрузку из .env файла */
+  /** Whether to skip loading from .env file */
   skipDotenvLoading: boolean
-  /** Путь к .env файлу */
+  /** Path to .env file */
   dotenvPath: string
-  /** Кодировка .env файла */
+  /** .env file encoding */
   dotenvEncoding: BufferEncoding
-  /** Базовый объект, который будет объединен с результатом парсинга */
+  /** Base object to merge with parsing result */
   base: object
 }>
 
 /**
- * Тип опций для загрузки объекта из переменных окружения с readonly полями (кроме env).
+ * Options type for loading an object from environment variables with readonly fields (except env).
  *
- * @template ObjectType - Тип загружаемого объекта
+ * @template ObjectType - Type of the loaded object
  */
 export type ReadonlyLoadObjectFromEnvOptions = Omit<DeepReadonly<LoadObjectFromEnvOptions>, "env"> &
   Pick<LoadObjectFromEnvOptions, "env">
 
 /**
- * Загружает и парсит объект из переменных окружения.
- * Опционально загружает переменные из .env файла, затем парсит их через Zod схему.
+ * Loads and parses an object from environment variables.
+ * Optionally loads variables from a .env file, then parses them through a Zod schema.
  *
- * @template ObjectType - Тип загружаемого объекта
- * @param schema - Zod схема для валидации и типизации результата
- * @param options - Опции загрузки (все поля опциональны)
- * @returns Валидированный и типизированный объект согласно схеме
+ * @template ObjectType - Type of the loaded object
+ * @param schema - Zod schema for validation and result typing
+ * @param options - Loading options (all fields optional)
+ * @returns Validated and typed object according to the schema
  *
- * @throws {z.ZodError} Если данные не соответствуют схеме
+ * @throws {z.ZodError} If data does not match the schema
  *
  * @example
  * ```typescript

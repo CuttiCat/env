@@ -1,12 +1,24 @@
 {
   "name": "@cutticat/env",
   "publishConfig": {
-    "registry": "https://registry.gitflic.ru/company/cutticat/package/-/npm/",
-    "access": "restricted"
+    "access": "public"
   },
   "version": "2.2.1",
   "description": "CuttiCat library for working with environment variables",
   "author": "Maksim Victorovich Fomin",
+  "repository": {
+    "type": "git",
+    "url": "git+https://gitflic.ru/project/cutticat-npm/env.git"
+  },
+  "keywords": [
+    "environment-variables",
+    "env",
+    "dotenv",
+    "config",
+    "zod",
+    "nodejs",
+    "cutticat"
+  ],
   "type": "module",
   "packageManager": "pnpm@10.17.0",
   "engines": {

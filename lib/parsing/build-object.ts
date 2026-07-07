@@ -6,8 +6,8 @@ import { toEnvKey } from "../paths.js"
 import { ListIndexSymbol, type Path } from "./extract-paths.js"
 
 /**
- * Строит объект из переменных окружения по путям из {@link extractPaths}.
- * Типы листьев — см. {@link parseLeafValue}; массивы примитивов: CSV с `\,` / `\\`, либо `BASE_0`, `BASE_1`, …
+ * Builds an object from environment variables using paths from {@link extractPaths}.
+ * Leaf types — see {@link parseLeafValue}; primitive arrays: CSV with `\,` / `\\`, or `BASE_0`, `BASE_1`, …
  */
 export function buildObject(
   paths: DeepReadonly<Path[]>,

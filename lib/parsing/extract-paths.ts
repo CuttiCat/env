@@ -3,15 +3,15 @@ import type { DeepReadonly } from "@cutticat/types"
 
 // Types
 
-/** Символ для обозначения индекса в массиве. */
+/** Symbol for denoting an array index. */
 export const ListIndexSymbol = Symbol("list-index")
 
-/** Путь к свойству. */
+/** Property path. */
 export type Path = (string | typeof ListIndexSymbol)[]
 
 // Constants
 
-/** Типы, которые считаем листьями. */
+/** Types treated as leaves. */
 const leafTypes = new Set([
   "string",
   "number",
@@ -35,13 +35,13 @@ const leafTypes = new Set([
 // Functions
 
 /**
- * Извлекает пути к листьям из Zod 4 схемы (без `z.toJSONSchema`), чтобы не терять структуру из-за `pipe` / `transform`.
+ * Extracts leaf paths from a Zod 4 schema (without `z.toJSONSchema`) to avoid losing structure due to `pipe` / `transform`.
  *
- * Для `z.array` перед схемой элемента в путь добавляется `ListIndexSymbol`.
- * У `object` в результат попадают только пути из рекурсии по полям; пустая рекурсия не добавляет путь к самому объекту.
+ * For `z.array`, `ListIndexSymbol` is added to the path before the element schema.
+ * For `object`, only paths from field recursion appear in the result; empty recursion does not add a path to the object itself.
  *
- * @param schema - корневая Zod-схема (обычно `z.object(...)`)
- * @param currentPath - префикс пути для рекурсии
+ * @param schema - root Zod schema (usually `z.object(...)`)
+ * @param currentPath - path prefix for recursion
  */
 export function extractPaths(schema: z.ZodType, currentPath: Readonly<Path> = []): Path[] {
   const paths: Path[] = []
@@ -129,13 +129,13 @@ export function extractPaths(schema: z.ZodType, currentPath: Readonly<Path> = []
     return dedupePaths(paths)
   }
 
-  /* set, map и прочее — в env не разворачиваем, считаем листом */
+  /* set, map, etc. — not expanded in env, treated as leaf */
   paths.push([...currentPath])
 
   return dedupePaths(paths)
 }
 
-/** Убирает дубликаты путей. */
+/** Removes duplicate paths. */
 function dedupePaths(paths: DeepReadonly<Path[]>): Path[] {
   const seen = new Set<string>()
   const out: Path[] = []
@@ -153,8 +153,8 @@ function dedupePaths(paths: DeepReadonly<Path[]>): Path[] {
 }
 
 /**
- * Снимает обёртки Zod 4 до «структурного» узла.
- * Для `pipe`: по умолчанию идём в `in` (вход parse), кроме `z.preprocess`, где `in` — `transform` без формы — тогда `out`.
+ * Strips Zod 4 wrappers down to a "structural" node.
+ * For `pipe`: by default goes into `in` (parse input), except for `z.preprocess` where `in` is a `transform` without shape — then `out`.
  */
 function peelWrappers(schema: z.ZodType): z.ZodType {
   let current = schema
