@@ -4,6 +4,7 @@ import type { PropertyPath } from "@cutticat/properties"
 import type { Env } from "../types.js"
 import { toEnvKey } from "../paths.js"
 import { ListIndexSymbol, type Path } from "./extract-paths.js"
+import { parseLeafValue } from "./leaf-value.js"
 
 /**
  * Builds an object from environment variables using paths from {@link extractPaths}.
@@ -116,24 +117,4 @@ function parseCsvArrayString(raw: string): unknown[] {
     .map(s => s.replace(/\\,/g, ",").replace(/\\\\/g, "\\"))
     .filter(s => s !== "")
     .map(s => parseLeafValue(s))
-}
-
-function parseLeafValue(raw: string): string | number | boolean {
-  if (raw === "") return ""
-
-  const trimmed = raw.trim()
-
-  if (trimmed === "") return ""
-  if (trimmed[0] === "\\") return trimmed.slice(1)
-
-  const lower = trimmed.toLowerCase()
-
-  if (lower === "true") return true
-  if (lower === "false") return false
-
-  const number = Number(trimmed)
-
-  if (!Number.isNaN(number)) return number
-
-  return raw
 }

@@ -1,5 +1,6 @@
 import type { DeepReadonly } from "@cutticat/types"
 import { isPlainObject } from "@cutticat/objects"
+import { escapeLeafStringForEnv } from "./parsing/leaf-value.js"
 import { toEnvKey } from "./paths.js"
 import type { EnvTemplate } from "./types.js"
 
@@ -66,6 +67,8 @@ export function toEnvTemplate(value: unknown, prefix: readonly string[] = []): E
  * Converts values to strings and formats them in standard KEY=VALUE format.
  * Keys with `null` are not included in output.
  * **Primitive** arrays in the template are serialized as CSV; in string elements `,` and `\` are escaped as `\,` and `\\`.
+ * Strings that would be auto-converted to number/boolean on parse (or lose a leading `\`) are prefixed with `\`
+ * so round-trips preserve string type (`"123"` → `\123`, `"true"` → `\true`).
  * Object arrays do not appear in the template (they are expanded by {@link toEnvTemplate} into separate keys).
  *
  * @param env - Environment variable template
@@ -89,6 +92,9 @@ export function generateEnvContent(env: DeepReadonly<EnvTemplate>, prefix: strin
 
     switch (typeof value) {
       case "string":
+        stringValue = escapeLeafStringForEnv(value)
+        break
+
       case "number":
       case "bigint":
       case "boolean":
@@ -140,6 +146,8 @@ export function generateEnvContent(env: DeepReadonly<EnvTemplate>, prefix: strin
   return `${lines.join("\n")}\n`
 
   function escapeEnvCsvArrayElement(v: unknown): string {
-    return typeof v === "string" ? v.replaceAll("\\", "\\\\").replaceAll(",", "\\,") : String(v)
+    if (typeof v !== "string") return String(v)
+
+    return escapeLeafStringForEnv(v).replaceAll("\\", "\\\\").replaceAll(",", "\\,")
   }
 }

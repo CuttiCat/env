@@ -198,6 +198,51 @@ test("generateEnvContent escapes commas and backslashes in array string elements
   assert.ok(result.includes("TAGS=a\\,b,c\\\\d"))
 })
 
+test("generateEnvContent escapes numeric-looking strings so parse keeps string type", () => {
+  const env = {
+    CODE: "123",
+    PORT: 123,
+  }
+
+  const result = generateEnvContent(env)
+
+  assert.ok(result.includes("CODE=\\123"))
+  assert.ok(result.includes("PORT=123"))
+})
+
+test("generateEnvContent escapes boolean-looking strings", () => {
+  const env = {
+    FLAG: "true",
+    ENABLED: true,
+  }
+
+  const result = generateEnvContent(env)
+
+  assert.ok(result.includes("FLAG=\\true"))
+  assert.ok(result.includes("ENABLED=true"))
+})
+
+test("generateEnvContent escapes strings that start with a backslash", () => {
+  const env = {
+    PATH: "\\relative",
+  }
+
+  const result = generateEnvContent(env)
+
+  assert.ok(result.includes("PATH=\\\\relative"))
+})
+
+test("generateEnvContent escapes lookalike strings inside CSV arrays", () => {
+  const env = {
+    TAGS: ["123", "true", "hello"],
+  }
+
+  const result = generateEnvContent(env)
+
+  // type-escape (`\123`) then CSV-escape of `\` → `\\123` in the file
+  assert.ok(result.includes("TAGS=\\\\123,\\\\true,hello"))
+})
+
 test("generateEnvContent handles Date values", () => {
   const date = new Date("2024-01-01T00:00:00Z")
   const env = {

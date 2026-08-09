@@ -797,6 +797,44 @@ test("parseEnv z.array of objects nested field under app", () => {
   assert.deepStrictEqual(result.app.replicas, [{ zone: "eu" }, { zone: "us" }])
 })
 
+test("round-trip: string lookalikes stay strings after generateEnvContent + parseEnv", () => {
+  const config = {
+    code: "123",
+    flag: "true",
+    off: "false",
+    leadingSlash: "\\x",
+    tags: ["001", "TRUE", "plain"],
+    port: 123,
+    enabled: true,
+  }
+
+  const schema = z.object({
+    code: z.string(),
+    flag: z.string(),
+    off: z.string(),
+    leadingSlash: z.string(),
+    tags: z.array(z.string()),
+    port: z.number(),
+    enabled: z.boolean(),
+  })
+
+  const envText = generateEnvContent(toEnvTemplate(config))
+  const env: Record<string, string> = {}
+  for (const line of envText.split("\n")) {
+    if (line.trim() === "") continue
+    const eq = line.indexOf("=")
+    if (eq === -1) continue
+    env[line.slice(0, eq)] = line.slice(eq + 1)
+  }
+
+  const parsed = parseEnv(schema, env, {
+    envPrefix: "",
+    removeEnvPrefix: false,
+  })
+
+  assert.deepStrictEqual(parsed, config)
+})
+
 test("round-trip: toEnvTemplate array of objects + generateEnvContent + parseEnv", () => {
   const config = {
     public: {
