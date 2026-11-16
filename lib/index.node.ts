@@ -1,2 +1,2 @@
-export * from "./index.js"
-export * from "./loading.js"
+export * from "./index.ts"
+export * from "./loading.ts"

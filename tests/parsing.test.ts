@@ -2,8 +2,8 @@ import { test } from "node:test"
 import assert from "node:assert"
 import { z } from "zod"
 import { compact, deepCompact, deepMerge } from "@cutticat/objects"
-import { generateEnvContent, toEnvTemplate } from "@/generation.js"
-import { parseEnv } from "@/parsing/index.js"
+import { generateEnvContent, toEnvTemplate } from "#/generation.ts"
+import { parseEnv } from "#/parsing/index.ts"
 
 test("parseEnv parses simple flat object", () => {
   const schema = z.object({

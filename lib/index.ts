@@ -1,5 +1,5 @@
-export * from "./parsing/index.js"
+export * from "./parsing/index.ts"
 
-export * from "./generation.js"
-export * from "./paths.js"
-export * from "./types.js"
+export * from "./generation.ts"
+export * from "./paths.ts"
+export * from "./types.ts"

@@ -4,7 +4,7 @@ import type { DeepReadonly } from "@cutticat/types"
 // Types
 
 /** Symbol for denoting an array index. */
-export const ListIndexSymbol = Symbol("list-index")
+export const ListIndexSymbol: unique symbol = Symbol("list-index")
 
 /** Property path. */
 export type Path = (string | typeof ListIndexSymbol)[]

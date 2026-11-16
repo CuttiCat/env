@@ -1,10 +1,10 @@
 import type { DeepReadonly } from "@cutticat/types"
 import { deepMerge, pickBy } from "@cutticat/objects"
 import type { PropertyPath } from "@cutticat/properties"
-import type { Env } from "../types.js"
-import { toEnvKey } from "../paths.js"
-import { ListIndexSymbol, type Path } from "./extract-paths.js"
-import { parseLeafValue } from "./leaf-value.js"
+import type { Env } from "../types.ts"
+import { toEnvKey } from "../paths.ts"
+import { ListIndexSymbol, type Path } from "./extract-paths.ts"
+import { parseLeafValue } from "./leaf-value.ts"
 
 /**
  * Builds an object from environment variables using paths from {@link extractPaths}.

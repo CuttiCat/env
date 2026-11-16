@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert"
-import { toEnvKey } from "@/paths.js"
+import { toEnvKey } from "#/paths.ts"
 
 test("toEnvKey converts simple path", () => {
   assert.strictEqual(toEnvKey(["db"]), "DB")

@@ -1,5 +1,5 @@
 import { pickBy, mapKeys } from "@cutticat/objects"
-import type { Env } from "../types.js"
+import type { Env } from "../types.ts"
 
 export function prepareEnv(
   env: Readonly<Env>,

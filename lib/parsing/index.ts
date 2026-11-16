@@ -1,10 +1,10 @@
 import type { z } from "zod"
 import type { DeepReadonly, FullyUndefinable } from "@cutticat/types"
 import { deepCompact, deepMerge } from "@cutticat/objects"
-import type { Env } from "../types.js"
-import { prepareEnv } from "./prepare-env.js"
-import { extractPaths } from "./extract-paths.js"
-import { buildObject } from "./build-object.js"
+import type { Env } from "../types.ts"
+import { prepareEnv } from "./prepare-env.ts"
+import { extractPaths } from "./extract-paths.ts"
+import { buildObject } from "./build-object.ts"
 
 /**
  * Options for parsing environment variables.

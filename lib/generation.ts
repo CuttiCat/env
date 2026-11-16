@@ -1,8 +1,8 @@
 import type { DeepReadonly } from "@cutticat/types"
 import { isPlainObject } from "@cutticat/objects"
-import { escapeLeafStringForEnv } from "./parsing/leaf-value.js"
-import { toEnvKey } from "./paths.js"
-import type { EnvTemplate } from "./types.js"
+import { escapeLeafStringForEnv } from "./parsing/leaf-value.ts"
+import { toEnvKey } from "./paths.ts"
+import type { EnvTemplate } from "./types.ts"
 
 /**
  * Converts a value to an environment variable template.

@@ -4,7 +4,7 @@
 // import { join } from "node:path"
 // import { test } from "node:test"
 // import { z } from "zod"
-// import { loadObjectFromEnv } from "@/loading.js"
+// import { loadObjectFromEnv } from "#/loading.ts"
 
 // test("loadObjectFromEnv loads from process.env by default", () => {
 //   const schema = z.object({

@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert"
-import { toEnvTemplate, generateEnvContent } from "@/generation.js"
+import { toEnvTemplate, generateEnvContent } from "#/generation.ts"
 
 test("toEnvTemplate converts simple value", () => {
   const result = toEnvTemplate("value")
