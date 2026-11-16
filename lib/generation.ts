@@ -13,6 +13,7 @@ import type { EnvTemplate } from "./types.js"
  * - **Plain-object** arrays — same as reading via {@link parseEnv}: keys `BASE_0_FOO`, `BASE_1_FOO`, …
  *   (matches paths from JSON Schema for `z.array(z.object({...}))`).
  * - Empty array — one key with value `[]` → in file `KEY=` (empty string), which the parser treats as `[]`.
+ * - Objects that are not plain (`Date`, `Map`, `Set`, class instances) — one key with the value as is.
  *
  * @param value - Value to convert (may be object, primitive, etc.)
  * @param prefix - Property path for recursion (array of key segments)
@@ -50,6 +51,12 @@ export function toEnvTemplate(value: unknown, prefix: readonly string[] = []): E
 
     const envKey = toEnvKey(prefix)
     result[envKey] = value
+    return result
+  }
+
+  // Date, Map, Set, and class instances are leaves: generateEnvContent serializes them
+  if (!isPlainObject(value)) {
+    result[toEnvKey(prefix)] = value
     return result
   }
 

@@ -315,3 +315,11 @@ test("generateEnvContent handles bigint values", () => {
 
   assert.ok(result.includes("BIG_NUMBER=9007199254740991"))
 })
+
+test("toEnvTemplate keeps Date and Set as single values", () => {
+  const createdAt = new Date("2026-01-02T03:04:05.000Z")
+  const result = toEnvTemplate({ createdAt, tags: new Set(["a", "b"]) })
+
+  assert.strictEqual(result.CREATED_AT, createdAt)
+  assert.strictEqual(generateEnvContent(result), "CREATED_AT=2026-01-02T03:04:05.000Z\nTAGS=a,b\n")
+})

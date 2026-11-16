@@ -86,6 +86,8 @@ generateEnvContent(template, "APP_")
 
 - **Arrays in `toEnvTemplate`** — one key with an array value: `{ hosts: ["a","b"] }` → `{ HOSTS:
   ["a","b"] }`. In `generateEnvContent` such an array is serialized as CSV on a single line.
+- **`Date`, `Map`, `Set` in `toEnvTemplate`** — kept as one value under one key;
+  `generateEnvContent` writes a `Date` as ISO 8601, a `Set` as CSV, a `Map` as `key=value` pairs.
 - **`null` in `generateEnvContent`** — keys with `null` are skipped (the `.env` format does not
   support null).
 - **Auto-conversion in `parseEnv`** — strings `"true"`/`"false"` → boolean, purely numeric strings →

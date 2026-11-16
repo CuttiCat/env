@@ -13,13 +13,14 @@ import { parseLeafValue } from "./leaf-value.js"
 export function buildObject(
   paths: DeepReadonly<Path[]>,
   envVars: Readonly<Env>
-): Record<string, unknown> | unknown[] {
-  let result: Record<string, unknown> | unknown[] = {}
+): Record<string, unknown> {
+  let result: Record<string, unknown> = {}
 
   for (const path of paths) {
     const pathObject = buildObjectFromPath([], path, envVars)
-    if (pathObject === undefined) continue
-    result = deepMerge([result, pathObject], { arrayMergePolicy: "merge" }) as typeof result
+    // The schema root is an object, so a path starts with a key and gives an object
+    if (pathObject === undefined || Array.isArray(pathObject)) continue
+    result = deepMerge([result, pathObject], { arrayMergePolicy: "merge" })
   }
 
   return result
