@@ -60,7 +60,7 @@ function buildObjectFromPath(
   } else if (schemaPathSegment === ListIndexSymbol) {
     if (propertyPath.length + 1 === schemaPath.length) {
       const baseKey = toEnvKey(propertyPath)
-      const exactIndexedRe = new RegExp(`^${RegExp.escape(baseKey)}_(\\d+)$`)
+      const exactIndexedRe = new RegExp(`^${escapeRegExp(baseKey)}_(\\d+)$`)
       const hasPrimitiveIndexedKeys = Object.keys(envVars).some(k => exactIndexedRe.test(k))
 
       if (hasPrimitiveIndexedKeys) {
@@ -83,7 +83,7 @@ function buildObjectFromPath(
 
     const prefixEnvKey = toEnvKey(propertyPath)
     const filteredEnvVars = pickBy(envVars, key =>
-      new RegExp(`^${RegExp.escape(prefixEnvKey)}_\\d+`).test(key)
+      new RegExp(`^${escapeRegExp(prefixEnvKey)}_\\d+`).test(key)
     )
     const indices = [
       ...new Set(
@@ -101,6 +101,10 @@ function buildObjectFromPath(
   }
 
   throw new Error(`Unknown schema path segment: ${schemaPathSegment}`)
+}
+
+function escapeRegExp(s: string): string {
+  return s.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&")
 }
 
 function parseCsvArrayString(raw: string): unknown[] {
