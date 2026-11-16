@@ -61,8 +61,8 @@ pnpm run prepack
 pnpm run postpack
 ```
 
-**Description**: Restores `README.md` in the working tree after packing
-**Command**: `git checkout -- README.md`
+**Description**: Puts the original `README.md` back from the backup `prepack` left
+**Command**: `md-url-map restore`
 
 ## Testing
 
