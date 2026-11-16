@@ -176,8 +176,8 @@ importers:
   .:
     dependencies:
       '@cutticat/objects':
-        specifier: ^3.4.3
-        version: 3.4.4
+        specifier: ^4.1.0
+        version: 4.1.0
       '@cutticat/properties':
         specifier: ^1.0.3
         version: 1.0.4
@@ -185,8 +185,8 @@ importers:
         specifier: ^1.0.3
         version: 1.1.1
       '@cutticat/types':
-        specifier: ^1.8.0
-        version: 1.10.0
+        specifier: ^2.1.0
+        version: 2.1.0
       dotenv:
         specifier: ^17.4.2
         version: 17.4.2
@@ -290,9 +290,9 @@ packages:
     engines: {node: '>=22.18.0'}
     hasBin: true
 
-  '@cutticat/objects@3.4.4':
-    resolution: {integrity: sha512-r7TYJfCRhIfP/YLqwqc1NbyzZNPhzonmVqXKSrQMKY1oSEt2tjAXYjiuYayadIge2d75SuGI+sluq7OPMI6cCg==}
-    engines: {node: '>=22.0.0'}
+  '@cutticat/objects@4.1.0':
+    resolution: {integrity: sha512-rxrUjZGnp1rNZ0KcXKpQ8SgZUp3Y2fW3Mdxn4PYtJmJpbhx8wT0QBAsx6cJDD9X97vyNjGFrmGPlqhPZJiGqtg==}
+    engines: {node: '>=22.18.0'}
 
   '@cutticat/properties@1.0.4':
     resolution: {integrity: sha512-RFRHsW0QM4VCCw6rhOuVzodgnhok1j6suFuyhwFH6egDYFXXz/u3oXz2Jcp11fMLH5lc7xwzWXQZj7HtZY8BJg==}
@@ -305,6 +305,10 @@ packages:
   '@cutticat/types@1.10.0':
     resolution: {integrity: sha512-0/G/qBBBLeUkYG9JUYiWt5Wsa3Z1EsdWDpJyCWWh6X8BS30Bwp0XiR/IUCayWznMTfoobk3T8gkj4kadAyE96w==}
     engines: {node: '>=22.0.0'}
+
+  '@cutticat/types@2.1.0':
+    resolution: {integrity: sha512-JEW9ZLVzUbJP/wovcRMOfRlJ393mDNo2TuFYyPWdRrTA+CN3eu1ioCw8Ern5DJ5arfUieOxj2mRbFjP6NJsH9g==}
+    engines: {node: '>=22.18.0'}
 
   '@emnapi/core@2.0.0-beta.2':
     resolution: {integrity: sha512-MzCVoWtcg4Pm2B3je5mMvYMvj3MmBKw+fU7vbsJc9/iT8ip6/eYIHo/Dsm/mr+wsHB6SEyJDuxB09Yy6r/8+4A==}
@@ -909,9 +913,9 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@cutticat/objects@3.4.4':
+  '@cutticat/objects@4.1.0':
     dependencies:
-      '@cutticat/types': 1.10.0
+      '@cutticat/types': 2.1.0
 
   '@cutticat/properties@1.0.4':
     dependencies:
@@ -923,6 +927,8 @@ snapshots:
       safe-stable-stringify: 2.5.0
 
   '@cutticat/types@1.10.0': {}
+
+  '@cutticat/types@2.1.0': {}
 
   '@emnapi/core@2.0.0-beta.2':
     dependencies:

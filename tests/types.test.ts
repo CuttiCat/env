@@ -1,8 +1,8 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { AssertEqual } from "@cutticat/types"
-import { toEnvTemplate } from "@/generation.js"
-import type { ObjectToEnvTemplate } from "@/types.js"
+import { toEnvTemplate } from "#/generation.ts"
+import type { ObjectToEnvTemplate } from "#/types.ts"
 
 type Config = {
   s3Bucket: string
