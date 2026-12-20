@@ -1,6 +1,6 @@
 # @cutticat/env
 
-Library for loading, parsing, and generating environment variables.
+Typed environment variables with Zod: parse them, load `.env` files and generate new ones.
 
 ## Table of Contents
 
