@@ -179,8 +179,8 @@ importers:
         specifier: ^4.1.0
         version: 4.1.0
       '@cutticat/properties':
-        specifier: ^1.0.3
-        version: 1.0.4
+        specifier: ^2.0.0
+        version: 2.0.0
       '@cutticat/text':
         specifier: ^2.0.0
         version: 2.0.0
@@ -297,9 +297,13 @@ packages:
     resolution: {integrity: sha512-rxrUjZGnp1rNZ0KcXKpQ8SgZUp3Y2fW3Mdxn4PYtJmJpbhx8wT0QBAsx6cJDD9X97vyNjGFrmGPlqhPZJiGqtg==}
     engines: {node: '>=22.18.0'}
 
-  '@cutticat/properties@1.0.4':
-    resolution: {integrity: sha512-RFRHsW0QM4VCCw6rhOuVzodgnhok1j6suFuyhwFH6egDYFXXz/u3oXz2Jcp11fMLH5lc7xwzWXQZj7HtZY8BJg==}
-    engines: {node: '>=22.0.0'}
+  '@cutticat/objects@4.3.0':
+    resolution: {integrity: sha512-pma0z6mT4siPsyUrIBONx+KfMOptUgalnEja2f9XEy49qLaWIdvPj4iCJPd73Tts2qabGnaFLv/bTE5Wgu/cNA==}
+    engines: {node: '>=24.14.0'}
+
+  '@cutticat/properties@2.0.0':
+    resolution: {integrity: sha512-LgSGyqm8C55w4QDsur5/lh1aIOtEzsYUogy2ki1rUBUXADzyGPIRuB+vJatHfO29KBKIX3s7kJ/H0nyrkqwAsw==}
+    engines: {node: '>=24.14.0'}
 
   '@cutticat/text@1.1.1':
     resolution: {integrity: sha512-bmTqUpLeb94W4XYflabq51uGeaK6yAYpdrcKN7r4epTTsQPjqVimyql+DGh3TnNDzH5Z8Tn54DzXmsCHtlfmGg==}
@@ -934,9 +938,14 @@ snapshots:
     dependencies:
       '@cutticat/types': 2.1.0
 
-  '@cutticat/properties@1.0.4':
+  '@cutticat/objects@4.3.0':
     dependencies:
-      '@cutticat/types': 1.10.0
+      '@cutticat/types': 2.1.0
+
+  '@cutticat/properties@2.0.0':
+    dependencies:
+      '@cutticat/objects': 4.3.0
+      '@cutticat/types': 2.3.0
 
   '@cutticat/text@1.1.1':
     dependencies:
