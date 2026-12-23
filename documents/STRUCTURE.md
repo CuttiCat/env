@@ -10,15 +10,32 @@
 
 ## Overview
 
-`@cutticat/env` is a standalone library for loading and parsing environment variables. Integrates
+`@cutticat/env` is a standalone library for reading and writing environment variables. Integrates
 with Zod for validation, supports neutral (no Node.js) and node-specific builds. Source in `lib/`,
 tests in `tests/`, artifacts in `dist/`.
+
+A value takes two steps in each direction. `decodeText` and `encodeText` of `@cutticat/zod-extras`
+convert a text to the input type of the schema and back; Zod turns the input into the output and back
+with `parse` and `z.encode`. What is left here is about env itself: `internal/fields.ts` walks the
+schema and finds the variables of every field. `encodeEnv` reads its result back, so the writing side
+does not check what env can hold.
 
 ## Root Directory
 
 - `env/`
   - `lib/` — Library source code
-  - `tests/` — Tests
+    - `index.ts` — neutral entry
+    - `index.node.ts` — Node.js entry: the neutral one and `loading.ts`
+    - `decoding.ts` — `decodeEnv`: variables into the object of a schema
+    - `encoding.ts` — `encodeEnv`: an object back into variables
+    - `files.ts` — `stringifyEnv`: content of a `.env` file
+    - `keys.ts` — `getEnvKeys`: names of all variables of a schema
+    - `loading.ts` — `loadObjectFromEnv`: `.env` file and `process.env`
+    - `types.ts` — `Env`
+    - `internal/` — not exported from the package
+      - `fields.ts` — reads and writes a field with everything inside it
+      - `paths.ts` — `toEnvKey`: name of a variable for a path
+  - `tests/` — Tests, mirror `lib/`; the format of texts is tested in `@cutticat/zod-extras`
   - `documents/` — Documentation (SCRIPTS.md, STYLE_GUIDE.md, STRUCTURE.md)
   - `dist/` — Build artifacts (generated)
   - `package.json`

@@ -31,7 +31,7 @@ pnpm run build
 
 **Description**: Type-checks TypeScript and builds the library via tsdown
 **Command**: `tsc -p ./tsconfig.build.json && tsdown`
-**Output**: Files in `dist/neutral/` and `dist/node/` (index.js, index.d.ts, source maps). tsdown
+**Output**: `dist/neutral/index.js` and `dist/node/index.node.mjs` with types and source maps. tsdown
 clears the output before each build, so there is no separate `clean` script.
 **Types**: `tsconfig.build.json` enables `isolatedDeclarations`, so every export needs an explicit
 type and tsdown emits `.d.ts` with oxc.
@@ -42,9 +42,9 @@ type and tsdown emits `.d.ts` with oxc.
 Relative README links (`documents/…`) become GitFlic blob URLs for npm; git
 keeps the relative ones.
 
-Commit README edits before packing: `postpack` restores the file from git and drops uncommitted
-changes. `pnpm pack --dry-run` runs `prepack` but not `postpack` and leaves the rewritten links
-in the working tree.
+`prepack` keeps the original next to it as `.README.md.orig` and `postpack` moves it back, so
+uncommitted README edits survive packing. `pnpm pack --dry-run` runs `prepack` but not `postpack`:
+run `pnpm exec md-url-map restore` afterwards (the next `pack` refuses until you do).
 
 ### `prepack`
 
@@ -68,7 +68,7 @@ pnpm run postpack
 ## Testing
 
 Tests run on Node.js native type stripping, without a loader. They import the code under test
-through the `#/*` subpath import (`#/generation.ts`), which `package.json` maps to `./lib/*`.
+through the `#/*` subpath import (`#/decoding.ts`), which `package.json` maps to `./lib/*`.
 
 ### `test`
 

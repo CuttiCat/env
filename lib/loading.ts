@@ -1,61 +1,44 @@
-import dotenv, { type DotenvPopulateInput } from "dotenv"
+import dotenv from "dotenv"
 import type { z } from "zod"
 import type { DeepReadonly, FullyUndefinable } from "@cutticat/types"
-import { parseEnv } from "./parsing/index.ts"
+import { decodeEnv } from "./decoding.ts"
 import type { Env } from "./types.ts"
 
-/**
- * Options for loading an object from environment variables.
- *
- * @template ObjectType - Type of the loaded object
- */
+/** Options for {@link loadObjectFromEnv}. */
 export type LoadObjectFromEnvOptions = FullyUndefinable<{
-  /** Environment variables object (defaults to process.env) */
+  /** Environment variables. The `.env` file adds the missing ones here. Defaults to `process.env`. */
   env: Env
-  /** Prefix for filtering environment variables */
+  /** Prefix of every variable: with `APP_`, `port` is read from `APP_PORT`. Defaults to none. */
   envPrefix: string
-  /** Whether to skip loading from .env file */
+  /** Do not read a `.env` file. Defaults to `false`. */
   skipDotenvLoading: boolean
-  /** Path to .env file */
+  /** Path of the `.env` file. Defaults to `.env`. */
   dotenvPath: string
-  /** .env file encoding */
+  /** Encoding of the `.env` file. Defaults to `utf-8`. */
   dotenvEncoding: BufferEncoding
-  /** Base object to merge with parsing result */
+  /** Input to put under the variables, such as a config file. Defaults to an empty object. */
   base: object
 }>
 
-/**
- * Options type for loading an object from environment variables with readonly fields (except env).
- *
- * @template ObjectType - Type of the loaded object
- */
+/** Readonly version of {@link LoadObjectFromEnvOptions}; `env` is changed, so it stays mutable. */
 export type ReadonlyLoadObjectFromEnvOptions = Omit<DeepReadonly<LoadObjectFromEnvOptions>, "env"> &
   Pick<LoadObjectFromEnvOptions, "env">
 
 /**
- * Loads and parses an object from environment variables.
- * Optionally loads variables from a .env file, then parses them through a Zod schema.
+ * Loads an object of a schema from `process.env` and a `.env` file, see {@link decodeEnv}. A variable
+ * that is already set wins over the file; a missing file is not an error.
  *
- * @template ObjectType - Type of the loaded object
- * @param schema - Zod schema for validation and result typing
- * @param options - Loading options (all fields optional)
- * @returns Validated and typed object according to the schema
- *
- * @throws {z.ZodError} If data does not match the schema
+ * @typeParam ObjectType - Output of the schema.
+ * @param schema - Schema of an object.
+ * @param options - Where to read from, and the input under the variables.
+ * @returns Output of the schema.
+ * @throws {z.ZodError} When the data does not match the schema.
  *
  * @example
  * ```typescript
- * const schema = z.object({
- *   db: z.object({
- *     host: z.string(),
- *     port: z.number()
- *   })
- * })
+ * const schema = z.object({ db: z.object({ host: z.string(), port: z.number() }) })
  *
- * const config = loadObjectFromEnv(schema, {
- *   envPrefix: "APP_",
- *   dotenvPath: ".env.local"
- * })
+ * const config = loadObjectFromEnv(schema, { envPrefix: "APP_", dotenvPath: ".env.local" })
  * ```
  */
 export function loadObjectFromEnv<ObjectType extends object>(
@@ -69,16 +52,16 @@ export function loadObjectFromEnv<ObjectType extends object>(
     base = {},
   }: ReadonlyLoadObjectFromEnvOptions = {}
 ): ObjectType {
-  if (!skipDotenvLoading)
+  if (!skipDotenvLoading) {
     dotenv.config({
       path: dotenvPath,
       encoding: dotenvEncoding,
-      processEnv: env as DotenvPopulateInput,
+      processEnv: env,
       quiet: true,
     })
+  }
 
-  return parseEnv(schema, env, {
-    removeEnvPrefix: true,
+  return decodeEnv(schema, env, {
     envPrefix,
     base,
   })

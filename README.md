@@ -9,19 +9,22 @@ Typed environment variables with Zod: parse them, load `.env` files and generate
 - [Quick Start](#quick-start)
 - [Entry Points](#entry-points)
 - [API](#api)
-- [Features](#features)
+- [How values are read](#how-values-are-read)
+- [Lists and records](#lists-and-records)
+- [Writing](#writing)
+- [Upgrading from 2.x](#upgrading-from-2x)
 - [Documentation](#documentation)
 - [Requirements](#requirements)
 
 ## Overview
 
-The library provides functions for parsing environment variables through Zod, loading from `.env`
-files, and generating `.env` content. Supports nested objects — keys are automatically converted to
-SNAKE_CASE (e.g. `db.host` → `DB_HOST`).
+Everything in env is text, and a Zod schema wants numbers, booleans and nested objects. This library
+takes both the names and the types from the schema: `db.port` is `DB_PORT`, and `123456` is a number
+for `z.number()` and a string for `z.string()`. The same schema turns a config back into variables.
 
 ## Installation
 
-Requires **Zod 4** as a peer dependency (the same copy as in your application):
+Requires **Zod 4.1** or newer as a peer dependency (the same copy as in your application):
 
 ```bash
 pnpm add @cutticat/env zod
@@ -31,82 +34,141 @@ pnpm add @cutticat/env zod
 
 ```typescript
 import { z } from "zod"
-import { parseEnv, toEnvTemplate, generateEnvContent } from "@cutticat/env"
+import { decodeEnv, encodeEnv, stringifyEnv } from "@cutticat/env"
 import { loadObjectFromEnv } from "@cutticat/env/node"
 
-// Config schema
-const schema = z.object({
+const ConfigSchema = z.object({
   db: z.object({
     host: z.string(),
-    port: z.number(),
+    port: z.number().default(5432),
+    password: z.string(),
   }),
 })
 
-// Parse from a ready-made object (neutral)
-const config = parseEnv(schema, process.env, {
-  envPrefix: "APP_",
-  removeEnvPrefix: true,
-})
+// From variables you already have
+const config = decodeEnv(ConfigSchema, { DB_HOST: "localhost", DB_PASSWORD: "123456" })
+// { db: { host: "localhost", port: 5432, password: "123456" } }
 
-// Load from .env file (node)
-const configFromFile = loadObjectFromEnv(schema, {
-  envPrefix: "APP_",
-  dotenvPath: ".env.local",
-})
+// From process.env and a .env file
+const loaded = loadObjectFromEnv(ConfigSchema, { envPrefix: "APP_", dotenvPath: ".env.local" })
 
-// Generate .env content
-const template = toEnvTemplate({ db: { host: "localhost", port: 5432 } })
-generateEnvContent(template, "APP_")
-// "APP_DB_HOST=localhost\nAPP_DB_PORT=5432\n"
+// Back to a .env file
+stringifyEnv(encodeEnv(ConfigSchema, config))
+// "DB_HOST=localhost\nDB_PORT=5432\nDB_PASSWORD=123456\n"
 ```
 
 ## Entry Points
 
-- **`@cutticat/env`** — neutral bundle: types, parsing, generation, paths. No Node.js dependencies.
-- **`@cutticat/env/node`** — node bundle: same as above + `loadObjectFromEnv` (dotenv, process.env).
+- **`@cutticat/env`** — neutral bundle, no Node.js dependencies.
+- **`@cutticat/env/node`** — the same and `loadObjectFromEnv` (dotenv, `process.env`).
 
 ## API
 
-### Functions
+| Function | Gives |
+| --- | --- |
+| `decodeEnv(schema, env, options?)` | The object of the schema, read from variables |
+| `loadObjectFromEnv(schema, options?)` | The same from `process.env` and a `.env` file; only in `@cutticat/env/node` |
+| `encodeEnv(schema, value, { envPrefix }?)` | Variables for an object, the reverse of `decodeEnv` |
+| `stringifyEnv(env)` | Content of a `.env` file |
+| `getEnvKeys(schema, { envPrefix }?)` | Names of all variables of the schema, to check `.env.example` |
 
-- `parseEnv(schema, env, options?)` — parses env into a typed object using a Zod schema
-- `loadObjectFromEnv(schema, options?)` — loads `.env`, then parses (only `@cutticat/env/node`)
-- `toEnvTemplate(value, prefix?)` — converts an object into a flat template with SNAKE_CASE keys
-- `generateEnvContent(env, prefix?)` — generates an `.env` string from a template
-- `toEnvKey(path)` — converts path `["db", "host"]` to key `"DB_HOST"`
+Options of `decodeEnv`:
 
-### Types
+- `envPrefix` — prefix of every variable: with `APP_`, `port` is read from `APP_PORT`
+- `base` — input to put under the variables, such as a config file; the variables win
 
-- `EnvTemplate` — environment variable template
-- `ObjectToEnv<T>` — converts object type to env type (SNAKE_CASE keys)
-- `ParseEnvOptions` — parsing options (`envPrefix`, `removeEnvPrefix`, `base`)
-- `LoadObjectFromEnvOptions` — loading options (`env`, `envPrefix`, `dotenvPath`, etc.)
+Options of `loadObjectFromEnv` are `envPrefix`, `base` and:
 
-## Features
+- `env` — variables to read and to add the file to, `process.env` by default
+- `dotenvPath`, `dotenvEncoding` — the file, `.env` in `utf-8` by default
+- `skipDotenvLoading` — do not read the file
 
-- **Arrays in `toEnvTemplate`** — one key with an array value: `{ hosts: ["a","b"] }` → `{ HOSTS:
-  ["a","b"] }`. In `generateEnvContent` such an array is serialized as CSV on a single line.
-- **`Date`, `Map`, `Set` in `toEnvTemplate`** — kept as one value under one key;
-  `generateEnvContent` writes a `Date` as ISO 8601, a `Set` as CSV, a `Map` as `key=value` pairs.
-- **`null` in `generateEnvContent`** — keys with `null` are skipped (the `.env` format does not
-  support null).
-- **Auto-conversion in `parseEnv`** — strings `"true"`/`"false"` → boolean, purely numeric strings →
-  number. Empty string `""` remains a string. A `\` prefix disables auto-conversion (e.g. `\true` →
-  string `"true"`).
-- **Escaping in `generateEnvContent`** — string values that would be auto-converted on parse
-  (numeric / boolean lookalikes, or a leading `\`) are written with a `\` prefix, so `toEnvTemplate`
-  → `generateEnvContent` → `parseEnv` round-trips preserve string type.
-- **Primitive arrays in `parseEnv`** — either a single CSV variable (`IDS=1,2,3`, empty → `[]`), or
-  indexed keys `IDS_0`, `IDS_1`, … (if env contains at least one key of the form `IDS_<n>`
-  **without** a suffix after `_<n>`, the indexed format is used; CSV in `IDS` is then ignored). In
-  CSV elements: `\,` and `\\`; in `generateEnvContent` for string arrays — the same escaping, plus
-  type-preserving `\` for lookalike strings.
-- **Object arrays in `parseEnv`** — indexed keys `HOSTS_0_NAME`, `HOSTS_1_PORT`, …; empty array is
-  set explicitly: `HOSTS=` (same as `IDS=` for primitives). In the template from `toEnvTemplate` the
-  array sits entirely under `HOSTS`; in env for objects you still need indexed keys or the sentinel
-  `HOSTS=`.
-- **`base` in `parseEnv`** — you can pass an object with defaults: it is merged with what was read
-  from env; env values take priority when paths match.
+A variable that is already set wins over the file, and a missing file is not an error.
+
+`getEnvKeys` gives a list as one variable, `HOSTS`: how many `HOSTS_0_NAME` there are depends on the
+data. An object that contains itself outside a list has endless names, so `getEnvKeys` throws a
+`TypeError` with the name of the field. `decodeEnv` reads such an object as deep as the variables go.
+
+## How values are read
+
+| Schema | Text |
+| --- | --- |
+| `z.string()` | Any, exactly as written |
+| `z.number()` | What `Number()` takes: `80`, `-1.5`, `1e3`, `0x1F` |
+| `z.bigint()` | An integer of any length |
+| `z.boolean()` | `true`, `yes`, `y`, `t`, `on`, `1` and `false`, `no`, `n`, `f`, `off`, `0`, case ignored |
+| `z.date()` | ISO 8601: a date, or a date and time with `Z` or an offset |
+| `z.enum()`, `z.literal()` | One of the values, exactly; numbers work too |
+| `z.union()` | The first variant that takes the text |
+| Codecs, `z.preprocess()`, `z.stringbool()` | What their input side takes; a function gets the text itself |
+
+A text that does not convert goes to the schema as it is, and the `ZodError` names the field:
+`PORT=abc` fails and does not become `NaN` or the default. An empty value is a value too: `PORT=`
+fails, `NAME=` is an empty string. Prefer `z.number()` to `z.coerce.number()`, which takes `PORT=`
+for `0`.
+
+The conversion is `decodeText` of
+[`@cutticat/zod-extras`](https://www.npmjs.com/package/@cutticat/zod-extras), which works for command
+line options and query strings too.
+
+There is no strict mode. To accept fewer spellings, describe the text in the schema, for example
+`z.enum(["true", "false"])`.
+
+In `z.union([z.string(), z.number()])` the string always wins, so put the narrower type first.
+
+## Lists and records
+
+- **Lists** (`z.array()`, `z.set()`, `z.tuple()`) — one variable, `IDS=1,2,3`, or one per item,
+  `IDS_0=1`, `IDS_1=2`. If there are both, the numbered ones win. `IDS=` is an empty list.
+- **Lists of objects** — `HOSTS_0_NAME=a`, `HOSTS_1_NAME=b`; `HOSTS=` is an empty list.
+- **Records and maps** — `LIMITS=read=10,write=5`.
+
+In a list a backslash escapes a comma, an `=` and a backslash: `TAGS=a\,b,c` is `["a,b", "c"]`.
+Empty items are dropped, except in a tuple. Outside of lists a backslash means nothing special.
+
+## Writing
+
+`encodeEnv` passes the object through `z.encode()`, so a codec writes the form it reads: `20MB`, not
+`20971520`. For that every transform has to be reversible. A `.transform()` or `z.preprocess()` works
+one way only, and `encodeEnv` throws a `TypeError` with the name of the field; replace it with
+`z.codec()`.
+
+A list goes to one variable when its items fit there and to numbered ones when they do not, as with
+objects, empty strings and spaces at the edges. `null` and `undefined` give no variable.
+
+`encodeEnv` reads its result back before it returns. A value that would come out different throws a
+`TypeError`: `"80"` in `z.union([z.number(), z.string()])`, an extra key of `z.looseObject()`, `null`
+where a default would replace it.
+
+`stringifyEnv` follows the format of [dotenv](https://github.com/motdotla/dotenv) and quotes a value
+when dotenv would change it otherwise. A few values fit no quotes, for example one with `#` and a
+backslash at the end; they throw a `TypeError`. Other tools read the same file in their own way:
+
+- **Docker Compose** and shells replace `$NAME`, so a value with `$` goes to single quotes, unless it
+  has a single quote inside or a backslash at the end.
+- **Next.js** replaces `$NAME` inside quotes too and needs `\$`, which dotenv would read as two
+  characters. Write such a value for Next.js by hand.
+- **`docker run --env-file`** does not remove quotes and reads them as a part of the value.
+
+## Upgrading from 2.x
+
+- `parseEnv` is now `decodeEnv`, and `ParseEnvOptions` is `DecodeEnvOptions`.
+- `removeEnvPrefix` is gone: `envPrefix` is always removed, as in `loadObjectFromEnv`. If you used
+  `envPrefix: "APP_"` for a schema with `app` at the top, drop the option.
+- `toEnvKey` is gone. `getEnvKeys` lists the names of a schema.
+- `toEnvTemplate` and `generateEnvContent` are gone. Use
+  `stringifyEnv(encodeEnv(schema, value))`, or `getEnvKeys(schema)` when only names matter.
+- `\123` and `\true` are no longer an escape: the backslash stays in the string. Write `123` and
+  `true`, and check the `.env` files on servers before the upgrade.
+- `z.any()`, `z.unknown()`, `z.custom()` and functions of `z.preprocess()` get text, where they used
+  to get a number or a boolean for `123` and `true`.
+- `z.union([z.string(), z.number()])` reads `80` as a string: it takes the first variant.
+- `z.coerce.date()` no longer takes milliseconds, such as `1700000000000`: it gets them as text.
+- `z.literal(true)` takes only `true`, `z.literal(1)` only `1`, without other spellings.
+- Items of numbered lists, `TAGS_0`, keep the spaces around them.
+- Types `EnvTemplate`, `EnvTemplateToEnv`, `ObjectToEnv` and `ObjectToEnvTemplate` are gone, and
+  `Env` takes no type parameter.
+- Zod 4.1 is the minimum, for codecs.
 
 ## Documentation
 
@@ -124,4 +186,4 @@ Full API documentation is available in JSDoc comments. Use IDE autocomplete to b
 - Node.js >= 24.14.0
 - pnpm >= 12.21.0
 - TypeScript >= 5.9.0
-- **zod** `^4` (peer dependency)
+- **zod** `^4.1.0` (peer dependency)

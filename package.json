@@ -3,7 +3,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "version": "2.3.2",
+  "version": "3.0.0",
   "description": "Typed environment variables with Zod: parse, load and generate .env files",
   "author": "Maksim Victorovich Fomin",
   "repository": {
@@ -47,6 +47,7 @@
     "@cutticat/properties": "^2.0.0",
     "@cutticat/text": "^2.0.0",
     "@cutticat/types": "^2.1.0",
+    "@cutticat/zod-extras": "^3.1.0",
     "dotenv": "^17.4.2"
   },
   "devDependencies": {
@@ -59,7 +60,7 @@
     "zod": "^4.4.3"
   },
   "peerDependencies": {
-    "zod": "^4.0.0"
+    "zod": "^4.1.0"
   },
   "exports": {
     ".": {
