@@ -60,6 +60,9 @@ test("decodeEnv puts the variables over base", () => {
     db: { host: "a", port: 2, user: "b" },
     tags: ["e"],
   })
+
+  const nullable = z.object({ db: z.object({ host: z.string() }).nullable() })
+  assert.deepStrictEqual(decodeEnv(nullable, {}, { base: { db: null } }), { db: null })
 })
 
 test("decodeEnv leaves a missing variable to the schema", () => {
@@ -77,13 +80,66 @@ test("decodeEnv rejects an empty text for numbers, booleans and dates, defaults 
     assert.throws(() => decodeEnv(z.object({ value: field }), { VALUE: "" }), z.ZodError)
 })
 
-test("decodeEnv names the field a text does not fit", () => {
-  const schema = z.object({ db: z.object({ port: z.number() }) })
+test("decodeEnv names the missing and the invalid variables", () => {
+  const schema = z.object({
+    port: z.number(),
+    github: z.object({ appId: z.string(), app: z.object({ key: z.string() }) }),
+  })
 
   assert.throws(
-    () => decodeEnv(schema, { DB_PORT: "abc" }),
-    (error: unknown) => error instanceof z.ZodError && error.issues[0]?.path.join(".") === "db.port"
+    () => decodeEnv(schema, { APP_PORT: "abc" }, { envPrefix: "APP_" }),
+    (error: unknown) => {
+      assert.ok(error instanceof z.ZodError)
+      assert.strictEqual(
+        error.message,
+        "Invalid environment variables\n" +
+          "  APP_PORT: Invalid input: expected number, received string\n" +
+          "  APP_GITHUB_APP_ID: not set\n" +
+          "  APP_GITHUB_APP_KEY: not set"
+      )
+      assert.match(error.stack ?? "", /APP_GITHUB_APP_ID: not set.*decoding\.test\.ts/s)
+      assert.deepStrictEqual(
+        error.issues.map(({ path }) => path.join(".")),
+        ["port", "github.appId", "github.app.key"]
+      )
+      return true
+    }
   )
+})
+
+test("decodeEnv keeps the messages of the schema", () => {
+  const schema = z
+    .object({ host: z.string("Set the host"), port: z.number().optional() })
+    .refine(() => false, { message: "Set a port or a socket", when: () => true })
+
+  assert.throws(() => decodeEnv(schema, {}, { envPrefix: "APP_" }), {
+    message: "Invalid environment variables\n  APP_HOST: Set the host\n  Set a port or a socket",
+  })
+})
+
+test("decodeEnv applies the defaults inside an object without variables", () => {
+  const db = z.object({
+    port: z.number().default(1),
+    pool: z.object({ max: z.number().default(2) }),
+  })
+
+  const schema = z.object({ db })
+  const expected = { db: { port: 1, pool: { max: 2 } } }
+
+  assert.deepStrictEqual(decodeEnv(schema, {}), expected)
+  assert.deepStrictEqual(decodeEnv(schema.optional(), {}), expected)
+})
+
+test("decodeEnv leaves an object without variables to its own default", () => {
+  const db = z.object({ port: z.number().optional() })
+  const schema = z.object({
+    a: db.default({ port: 1 }),
+    b: db.prefault({ port: 2 }),
+    c: db.optional(),
+    d: z.union([db, z.object({ url: z.string() })]).optional(),
+  })
+
+  assert.deepStrictEqual(decodeEnv(schema, {}), { a: { port: 1 }, b: { port: 2 } })
 })
 
 test("decodeEnv gives codecs and preprocessing the text as written", () => {

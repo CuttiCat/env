@@ -102,7 +102,7 @@ data. An object that contains itself outside a list has endless names, so `getEn
 | `z.union()` | The first variant that takes the text |
 | Codecs, `z.preprocess()`, `z.stringbool()` | What their input side takes; a function gets the text itself |
 
-A text that does not convert goes to the schema as it is, and the `ZodError` names the field:
+A text that does not convert goes to the schema as it is, and the `ZodError` names the variable:
 `PORT=abc` fails and does not become `NaN` or the default. An empty value is a value too: `PORT=`
 fails, `NAME=` is an empty string. Prefer `z.number()` to `z.coerce.number()`, which takes `PORT=`
 for `0`.
@@ -110,6 +110,17 @@ for `0`.
 The conversion is `decodeText` of
 [`@cutticat/zod-extras`](https://www.npmjs.com/package/@cutticat/zod-extras), which works for command
 line options and query strings too.
+
+The error lists every variable to fix:
+
+```text
+ZodError: Invalid environment variables
+  DB_HOST: not set
+  DB_PORT: Invalid input: expected number, received string
+```
+
+An object without variables is read as an empty one, so its fields are listed too. If all of them have
+defaults, the object itself needs none.
 
 There is no strict mode. To accept fewer spellings, describe the text in the schema, for example
 `z.enum(["true", "false"])`.
