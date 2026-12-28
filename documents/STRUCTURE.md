@@ -65,7 +65,8 @@ does not check what env can hold.
 - **tsconfig.build.json** — extends tsconfig, only `lib/` for build, with `isolatedDeclarations`
 - **tsdown.config.ts** — build: `lib/index.ts` → `dist/neutral/`, `lib/index.node.ts` →
   `dist/node/`, ESM + d.ts
-- **biome.json** — formatting and linting (Markdown formatter off)
+- **biome.json** — lint, format and import order (Markdown formatter off); the rules it
+  enforces are listed in [STYLE_GUIDE.md](STYLE_GUIDE.md#checked-by-tools)
 - **pnpm-workspace.yaml** — pnpm dependency permissions; tsdown agent skills are denied
 - **.markdownlint.json** — Markdown line length **100** (MD013); see
   [STYLE_GUIDE.md](STYLE_GUIDE.md#markdown)
